@@ -93,6 +93,7 @@ Runnable workspaces to open in Studio or work through on the command line. Each 
 | [`contributing/rodney.md`](contributing/rodney.md) | Driving Studio in a headless browser with Rodney for QA |
 | [`assets/README.md`](assets/README.md) | Where the README and release screenshots come from and how they were made |
 | [`../tools/ast-grep/`](../tools/ast-grep/sgconfig.yml) | The architecture lint rules CI runs (`ast-grep scan -c tools/ast-grep/sgconfig.yml cmd internal studio`) |
+| [`../domain/README.md`](../domain/README.md) | The DomainForge model of Slaw (proposals, trust decisions, watches, agent policy) and the agreement tests that check the code against it: how to change it, what the checks prove, findings, and what CI needs from the domainforge binary |
 
 ## Packaging
 

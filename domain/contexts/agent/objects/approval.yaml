@@ -1,0 +1,83 @@
+name: Approval
+kind: aggregate
+description: One registered ApprovalQueue.Wait.
+requirements: [REQ-031]
+sources:
+  - path: internal/agents/approval.go
+    symbol: ApprovalQueue.Wait
+fields:
+  - name: id
+    type: string
+    identity: true
+  - name: status
+    type: string
+    required: true
+    enum: [pending, approved, declined, expired, cancelled]
+machines:
+  - name: lifecycle
+    field: status
+    description: Wait blocks until Resolve, its deadline, CancelAll or the turn's cancel; then it unregisters, so a later Resolve finds nothing.
+    states:
+      - name: Pending
+        initial: true
+      - name: Approved
+        terminal: true
+      - name: Declined
+        terminal: true
+      - name: Expired
+        terminal: true
+      - name: Cancelled
+        terminal: true
+    transitions:
+      - from: Pending
+        to: Expired
+        event: ApprovalTimedOut
+        command: expire
+        description: The context's deadline (5 minutes in Studio).
+      - from: Pending
+        to: Cancelled
+        event: ApprovalCancelled
+        command: cancel
+        description: CancelAll (workspace open, close or switch) or the turn's own cancel.
+        sources:
+          - path: internal/agents/approval.go
+            symbol: ApprovalQueue.CancelAll
+      - from: Pending
+        to: Approved
+        event: ApprovalGranted
+        command: approve
+        sources:
+          - path: internal/agents/approval.go
+            symbol: ApprovalQueue.Resolve
+      - from: Pending
+        to: Declined
+        event: ApprovalDeclined
+        command: decline
+        sources:
+          - path: internal/agents/approval.go
+            symbol: ApprovalQueue.Resolve
+meta: # written by DomainForge; do not edit
+  uri: df://com.sandwichlabs.slaw/agent/Approval#01M8KXKZ308SWZKG6VXRV8YJY7
+  fields:
+    id: df://com.sandwichlabs.slaw/agent/Approval/id#01M8KXKZ30FYPDCKCAS7JB1A1P
+    status: df://com.sandwichlabs.slaw/agent/Approval/status#01M8KXKZ305900KXB2FMND2G3G
+  machines:
+    lifecycle:
+      uri: df://com.sandwichlabs.slaw/agent/Approval/machine:lifecycle#01M8KXKZ30P0Y3WWJMQGWWKJFH
+      states:
+        Pending: df://com.sandwichlabs.slaw/agent/Approval/machine:lifecycle/Pending#01M8KXKZ30GNCZX9QFCN0WDVJ9
+        Approved: df://com.sandwichlabs.slaw/agent/Approval/machine:lifecycle/Approved#01M8KXKZ30Y2VY6HAKQN43H4GN
+        Declined: df://com.sandwichlabs.slaw/agent/Approval/machine:lifecycle/Declined#01M8KXKZ30PBJ6PKP8QNA73AV5
+        Expired: df://com.sandwichlabs.slaw/agent/Approval/machine:lifecycle/Expired#01M8KXKZ305VM13SRN3YSB63RV
+        Cancelled: df://com.sandwichlabs.slaw/agent/Approval/machine:lifecycle/Cancelled#01M8KXKZ303WBHQ9C5KZC239M9
+      transitions:
+        Pending:ApprovalTimedOut:Expired: df://com.sandwichlabs.slaw/agent/Approval/machine:lifecycle/Pending:ApprovalTimedOut:Expired#01M8KXKZ30QXB0MJXDZG8NE5TN
+        Pending:ApprovalCancelled:Cancelled: df://com.sandwichlabs.slaw/agent/Approval/machine:lifecycle/Pending:ApprovalCancelled:Cancelled#01M8KXKZ30S9FSWWJDQCT1JFTX
+        Pending:ApprovalGranted:Approved: df://com.sandwichlabs.slaw/agent/Approval/machine:lifecycle/Pending:ApprovalGranted:Approved#01M8KYR5KSS2D27F3TVHZDG0JK
+        Pending:ApprovalDeclined:Declined: df://com.sandwichlabs.slaw/agent/Approval/machine:lifecycle/Pending:ApprovalDeclined:Declined#01M8KYR5KSJBJF7HMWZZ17PRCE
+  refs:
+    ApprovalTimedOut: df://com.sandwichlabs.slaw/agent/ApprovalTimedOut#01M8KXKZ30B896KRP5EF86N3VJ
+    ApprovalCancelled: df://com.sandwichlabs.slaw/agent/ApprovalCancelled#01M8KXKZ30GAWP6BFP2K75CZ84
+    ApprovalGranted: df://com.sandwichlabs.slaw/agent/ApprovalGranted#01M8KYR5KSS7FBQNK4GANXBE5Z
+    ApprovalDeclined: df://com.sandwichlabs.slaw/agent/ApprovalDeclined#01M8KYR5KS5GH2WRPBJXQRXFJS
+    REQ-031: df://com.sandwichlabs.slaw/requirements/REQ-031

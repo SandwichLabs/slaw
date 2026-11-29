@@ -56,6 +56,38 @@ tasks:
     cmds:
       - npm run test
 
+  # The DomainForge model of Slaw (domain/README.md). domain:verify needs only
+  # Go: the generated evaluator in domain/gen/eval/go is committed, and `task
+  # test` runs the same tests. domain:check and domain:gen need the
+  # domainforge binary (built from SandwichLabs/domainforge; see domain/README.md).
+  domain:verify:
+    desc: Run the agreement tests (slaw's code against the DomainForge model; no domainforge binary needed)
+    cmds:
+      - go test ./domain/... ./internal/agents/ -run 'Agrees'
+
+  domain:check:
+    desc: "Check the DomainForge model: validate, rule cases, gen/ up to date, TLA+ model check (needs domainforge)"
+    dir: domain
+    preconditions:
+      - sh: command -v domainforge
+        msg: "domainforge is not on PATH: build it from SandwichLabs/domainforge (task install there); see domain/README.md"
+    cmds:
+      - domainforge validate
+      - domainforge rule test -q
+      - domainforge gen run --check -q
+      - domainforge gen check -q
+
+  domain:gen:
+    desc: Regenerate domain/gen/ from the model after a model change (needs domainforge), then run the agreement tests
+    dir: domain
+    preconditions:
+      - sh: command -v domainforge
+        msg: "domainforge is not on PATH: build it from SandwichLabs/domainforge (task install there); see domain/README.md"
+    cmds:
+      - domainforge validate
+      - domainforge gen all
+      - task: domain:verify
+
   typecheck:
     desc: Type-check the Studio frontend (vue-tsc, blocking in CI)
     dir: studio/frontend

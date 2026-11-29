@@ -1,0 +1,134 @@
+name: Watch
+kind: aggregate
+description: 'A watch file as decoded. params are not modelled (a saved query''s bound values: at most 20, names ^[A-Za-z][A-Za-z0-9_]{0,62}$, values one line of at most 200 characters).'
+requirements: [REQ-020]
+sources:
+  - path: internal/watches/model.go
+    symbol: Watch
+  - path: internal/watches/decode.go
+    symbol: Validate
+fields:
+  - name: name
+    type: string
+    identity: true
+    pattern: ^[a-z_][a-z0-9_]{0,62}$
+    sources:
+      - path: internal/watches/decode.go
+        symbol: ValidateName
+  - name: description
+    type: string
+    max_length: 200
+    pattern: ^[^\r\n]*$
+    sources:
+      - path: internal/watches/decode.go
+        symbol: checkLine
+  - name: query
+    type: string
+    description: A saved query id (question.query).
+    pattern: ^[a-z0-9][a-z0-9_-]{0,63}$
+    sources:
+      - path: internal/watches/decode.go
+        symbol: validateQueryQuestion
+  - name: metric
+    type: string
+    description: A metric name (question.metric).
+    pattern: ^[a-z_][a-z0-9_]{0,62}$
+    sources:
+      - path: internal/watches/decode.go
+        symbol: validateQuestion
+  - name: rows
+    type: string
+    description: when.rows
+    enum: [any, none]
+  - name: above
+    type: decimal
+    description: when.above
+  - name: below
+    type: decimal
+    description: when.below
+  - name: outside
+    type: list decimal
+    description: 'when.outside: [low, high]'
+rules:
+  - id: R-020
+    expression: has(self.query) != has(self.metric)
+    message: A watch asks exactly one question, a saved query or a metric.
+    requirements: [REQ-020]
+    sources:
+      - path: internal/watches/decode.go
+        symbol: validateQuestion
+    tests:
+      - name: a metric
+        expect: pass
+        payload: {metric: revenue}
+      - name: a query
+        expect: pass
+        payload: {query: stuck}
+      - name: both
+        expect: fail
+        payload: {metric: revenue, query: stuck}
+      - name: neither
+        expect: fail
+        payload: {}
+  - id: R-021
+    expression: '[has(self.rows), has(self.above), has(self.below), has(self.outside) && size(self.outside) > 0].filter(x, x).size() == 1'
+    message: A watch has exactly one condition; an empty outside counts as none.
+    requirements: [REQ-020]
+    sources:
+      - path: internal/watches/decode.go
+        symbol: validateCondition
+    tests:
+      - name: rows
+        expect: pass
+        payload: {rows: any}
+      - name: above and below
+        expect: fail
+        payload: {above: 1, below: 2}
+      - name: none
+        expect: fail
+        payload: {}
+      - name: empty outside
+        expect: fail
+        payload:
+          outside: []
+  - id: R-022
+    expression: '!has(self.outside) || size(self.outside) == 0 || (size(self.outside) == 2 && self.outside[0] < self.outside[1])'
+    message: outside is exactly two numbers, low < high.
+    requirements: [REQ-020]
+    sources:
+      - path: internal/watches/decode.go
+        symbol: validateCondition
+    tests:
+      - name: a range
+        expect: pass
+        payload:
+          outside: [10, 90]
+      - name: equal ends
+        expect: fail
+        payload:
+          outside: [5, 5]
+      - name: reversed
+        expect: fail
+        payload:
+          outside: [90, 10]
+      - name: three numbers
+        expect: fail
+        payload:
+          outside: [1, 2, 3]
+meta: # written by DomainForge; do not edit
+  uri: df://com.sandwichlabs.slaw/watches/Watch#01M8KXDCDJ9HSWQ6NXCCRTQSQC
+  fields:
+    name: df://com.sandwichlabs.slaw/watches/Watch/name#01M8KXDCDJDVS80HZMV56HA9GQ
+    description: df://com.sandwichlabs.slaw/watches/Watch/description#01M8KXDCDJBVVXR9S3NGYN3Q95
+    query: df://com.sandwichlabs.slaw/watches/Watch/query#01M8KXDCDJRC81CK5B7BGW64PQ
+    metric: df://com.sandwichlabs.slaw/watches/Watch/metric#01M8KXDCDJWWNZ2N7HKFFC9TR2
+    rows: df://com.sandwichlabs.slaw/watches/Watch/rows#01M8KXDCDJBAAWPFMN0K2AERS8
+    above: df://com.sandwichlabs.slaw/watches/Watch/above#01M8KXDCDJDJCR8TBQYXK0ACJF
+    below: df://com.sandwichlabs.slaw/watches/Watch/below#01M8KXDCDJM1131AZK4GDXX75W
+    outside: df://com.sandwichlabs.slaw/watches/Watch/outside#01M8KXDCDJTDGRTCANG38NBTNA
+  rules:
+    R-020: df://com.sandwichlabs.slaw/watches/Watch/rule:R-020#01M8KXDCDJE60SPFGTSXYVQGKD
+    R-021: df://com.sandwichlabs.slaw/watches/Watch/rule:R-021#01M8KXDCDJEJ4B4N26QT54H6TR
+    R-022: df://com.sandwichlabs.slaw/watches/Watch/rule:R-022#01M8KXDCDJ9GY5YRYRZK6MGAST
+  refs:
+    REQ-020: df://com.sandwichlabs.slaw/requirements/REQ-020

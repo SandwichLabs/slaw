@@ -1,0 +1,97 @@
+name: PolicyResolution
+kind: value_object
+description: A committed ceiling and one person's settings, and the policy EffectivePolicy computes.
+requirements: [REQ-030]
+sources:
+  - path: internal/workspace/policy.go
+    symbol: EffectivePolicy
+fields:
+  - name: ceilingSandbox
+    type: string
+    required: true
+    description: slaw.yaml's sandbox; empty is no limit; any text, so unknown values are covered.
+  - name: ceilingAsk
+    type: string
+    required: true
+    enum: [unset, "on", "off"]
+  - name: localSandbox
+    type: string
+    required: true
+    description: The person's tier; empty is unset (read-write).
+  - name: localAsk
+    type: string
+    required: true
+    enum: [unset, "on", "off"]
+  - name: sandbox
+    type: string
+    required: true
+  - name: ask
+    type: boolean
+    required: true
+rules:
+  - id: R-030
+    expression: 'sandbox == (!((localSandbox == '''' ? ''read-write'' : localSandbox) in [''read-only'', ''read-write'', ''full'']) ? ''read-only'' : ceilingSandbox == '''' ? (localSandbox == '''' ? ''read-write'' : localSandbox) : !(ceilingSandbox in [''read-only'', ''read-write'', ''full'']) ? ''read-only'' : {''read-only'': 0, ''read-write'': 1, ''full'': 2}[ceilingSandbox] < {''read-only'': 0, ''read-write'': 1, ''full'': 2}[localSandbox == '''' ? ''read-write'' : localSandbox] ? ceilingSandbox : (localSandbox == '''' ? ''read-write'' : localSandbox))'
+    message: The tier is the person's (default read-write), clamped to the ceiling; an unknown tier on either side is read-only.
+    requirements: [REQ-030]
+    sources:
+      - path: internal/workspace/policy.go
+        symbol: minTier
+    tests:
+      - name: defaults
+        expect: pass
+        payload: {ceilingSandbox: "", localSandbox: "", sandbox: read-write}
+      - name: ceiling lowers
+        expect: pass
+        payload: {ceilingSandbox: read-only, localSandbox: full, sandbox: read-only}
+      - name: ceiling never raises
+        expect: pass
+        payload: {ceilingSandbox: full, localSandbox: read-only, sandbox: read-only}
+      - name: unknown ceiling
+        expect: pass
+        payload: {ceilingSandbox: admin, localSandbox: full, sandbox: read-only}
+      - name: raised past the ceiling
+        expect: fail
+        payload: {ceilingSandbox: read-write, localSandbox: full, sandbox: full}
+  - id: R-031
+    expression: ask == (ceilingAsk == 'on' || localAsk != 'off')
+    message: Ask before changes is on unless the person turned it off and the committed config does not require it.
+    requirements: [REQ-030]
+    sources:
+      - path: internal/workspace/policy.go
+        symbol: EffectivePolicy
+    tests:
+      - name: unset is on
+        expect: pass
+        payload: {ask: true, ceilingAsk: unset, localAsk: unset}
+      - name: off locally
+        expect: pass
+        payload:
+          ask: false
+          ceilingAsk: unset
+          localAsk: "off"
+      - name: committed on wins
+        expect: pass
+        payload:
+          ask: true
+          ceilingAsk: "on"
+          localAsk: "off"
+      - name: committed off loosens nobody
+        expect: pass
+        payload:
+          ask: true
+          ceilingAsk: "off"
+          localAsk: unset
+meta: # written by DomainForge; do not edit
+  uri: df://com.sandwichlabs.slaw/agent/PolicyResolution#01M8KXKZ30HD1TET4RPPX5H9EQ
+  fields:
+    ceilingSandbox: df://com.sandwichlabs.slaw/agent/PolicyResolution/ceilingSandbox#01M8KXKZ30GH47E497EXB783FS
+    ceilingAsk: df://com.sandwichlabs.slaw/agent/PolicyResolution/ceilingAsk#01M8KXKZ30R9MBZRCHAMBDZEEQ
+    localSandbox: df://com.sandwichlabs.slaw/agent/PolicyResolution/localSandbox#01M8KXKZ30EBRP6XM46K4ZJ6AG
+    localAsk: df://com.sandwichlabs.slaw/agent/PolicyResolution/localAsk#01M8KXKZ302HMH572KA4DTB0T0
+    sandbox: df://com.sandwichlabs.slaw/agent/PolicyResolution/sandbox#01M8KXKZ30Z397B192RYVT3J34
+    ask: df://com.sandwichlabs.slaw/agent/PolicyResolution/ask#01M8KXKZ30KG0E93B6RHKSXRDE
+  rules:
+    R-030: df://com.sandwichlabs.slaw/agent/PolicyResolution/rule:R-030#01M8KXKZ30G1HVG905ST366MQF
+    R-031: df://com.sandwichlabs.slaw/agent/PolicyResolution/rule:R-031#01M8KXKZ30V1RJCNG8YDSRRV9Z
+  refs:
+    REQ-030: df://com.sandwichlabs.slaw/requirements/REQ-030

@@ -1,0 +1,109 @@
+requirements:
+  - id: REQ-001
+    title: Only a person decides a proposal
+    status: accepted
+    body: No tool, MCP method, approval card or agent path shall accept or reject a proposal, or write under semantics/; accepting and rejecting are a person's act.
+    sources:
+      - ref: docs/reference/semantics.md § Accepting
+  - id: REQ-002
+    title: An accept is pinned to what was shown
+    status: accepted
+    body: Every accept shall carry the shown rev of the version the person looked at, and shall be refused, even with overwrite, when the target or the proposal changed since.
+    sources:
+      - ref: docs/reference/semantics.md § Accepting
+  - id: REQ-003
+    title: A stale proposal is not accepted blind
+    status: accepted
+    body: When the target changed, was created or was deleted since the proposal was made, accepting shall write nothing unless the person passes overwrite with the shown rev.
+    acceptance:
+      - A target that already reads as proposed is only marked accepted, stale or not.
+    sources:
+      - ref: docs/reference/semantics.md § Accepting
+  - id: REQ-004
+    title: A decided proposal stays decided
+    status: accepted
+    body: A proposal that is no longer open shall not be accepted or rejected again.
+    sources:
+      - ref: docs/reference/semantics.md § Accepting
+  - id: REQ-010
+    title: Allow is keyed by path and content hash
+    status: accepted
+    body: An allow shall apply only to the exact content it was given; any change to the content shall report changed and the content shall not run or load until allowed again.
+    sources:
+      - ref: docs/reference/artifacts.md § Custom views
+      - ref: docs/reference/workspaces.md § .env
+  - id: REQ-011
+    title: A deny is by path and survives edits
+    status: accepted
+    body: A deny shall hold for the path whatever its content, until the person revokes it or allows the content.
+    sources:
+      - ref: docs/reference/artifacts.md § Custom views
+        note: the doc says until revoked; an allow also replaces a deny
+  - id: REQ-012
+    title: A view is allowed only as shown
+    status: accepted
+    body: Allowing a script view or HTML page shall carry the hash the person was shown and shall be refused when the content changed since (ErrViewChanged).
+    sources:
+      - ref: docs/reference/artifacts.md § Custom views
+  - id: REQ-013
+    title: Only a person decides trust
+    status: accepted
+    body: No agent tool or MCP method shall allow, deny or revoke a view, page or .env.
+    sources:
+      - path: internal/agents/artifact_script_test.go
+        symbol: TestNoToolCanAllowAView
+        note: views only; nothing like it guards .env
+  - id: REQ-020
+    title: A watch asks exactly one question under exactly one condition
+    status: accepted
+    body: A watch file shall name exactly one of a saved query or a metric, and exactly one of rows (any or none), above, below or outside [low, high] with low < high; anything else is refused when the file is read.
+    sources:
+      - ref: docs/reference/watches.md
+  - id: REQ-021
+    title: A threshold is crossed strictly
+    status: accepted
+    body: A threshold watch shall alert only when its one value is strictly above, strictly below, or strictly outside its bounds; a value on the line is ok.
+    sources:
+      - ref: docs/reference/watches.md
+  - id: REQ-022
+    title: A threshold needs one number
+    status: accepted
+    body: A threshold watch whose query returns no rows, more than one row, no single value column, or a NULL or non-number value shall end in error, not ok.
+    sources:
+      - ref: docs/reference/watches.md
+  - id: REQ-023
+    title: The exit code says the worst outcome
+    status: accepted
+    body: slaw watch check shall exit 1 when any alert fired, else 2 when any check erred, else 0.
+    sources:
+      - ref: docs/reference/watches.md
+      - path: cmd/watch.go
+        symbol: watchExit
+  - id: REQ-030
+    title: A committed setting only tightens
+    status: accepted
+    body: The effective tier shall be the person's choice (default read-write) clamped to the committed ceiling, and Ask before changes shall be on unless the person turned it off and the committed config does not require it.
+    sources:
+      - ref: docs/reference/agent-policy.md
+      - path: internal/workspace/policy.go
+        symbol: EffectivePolicy
+  - id: REQ-031
+    title: A write needs the tier, a writable connection and the person
+    status: accepted
+    body: An agent write shall run only when its tier allows it, its connection is writable, and the person approves; a connection that is not a local file is always asked, whatever Ask before changes says.
+    sources:
+      - ref: docs/reference/agent-policy.md
+  - id: REQ-032
+    title: A receipt is the session's own
+    status: accepted
+    body: get_receipt shall return a receipt only when an agent minted it in the same session, and shall answer every other case exactly as a missing id.
+    sources:
+      - ref: docs/reference/receipts.md
+  - id: REQ-033
+    title: Retention stays inside its floors and ceilings
+    status: accepted
+    body: 'A receipt retention limit that is unset (zero or less) shall take its default, and every limit shall be clamped to its floor and ceiling: 1 to 365 days, 100 to 200,000 receipts, 1 MiB to 1 GiB.'
+    sources:
+      - ref: docs/reference/receipts.md
+      - path: internal/receipts/policy.go
+        symbol: Policy.Clamp

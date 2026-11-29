@@ -1,0 +1,175 @@
+name: TrustDecision
+kind: aggregate
+description: One path's entry in a decision file, and what the wrappers (dotenv, artifact views) put in front of it.
+requirements: [REQ-010, REQ-011, REQ-012]
+sources:
+  - path: internal/trustfile/trustfile.go
+    symbol: decision
+fields:
+  - name: path
+    type: string
+    identity: true
+    description: The canonical path the caller keys by (viewKey for a view, root/.env for a .env).
+  - name: subject
+    type: string
+    required: true
+    description: dotenv for a workspace .env; view for a script view or an HTML page (both go through AllowIfNote).
+    enum: [dotenv, view]
+  - name: decision
+    type: string
+    required: true
+    description: The stored entry; undecided is no entry.
+    enum: [undecided, allowed, denied]
+  - name: sha256
+    type: string
+    required: true
+    description: The hash an allow was recorded with; empty otherwise.
+machines:
+  - name: lifecycle
+    field: decision
+    description: No entry, an allow of one hash, or a deny; every decision can be replaced or revoked.
+    sources:
+      - path: internal/trustfile/trustfile.go
+        symbol: Decisions.set
+    states:
+      - name: Undecided
+        initial: true
+      - name: Allowed
+      - name: Denied
+    transitions:
+      - from: Undecided
+        to: Allowed
+        event: ContentAllowed
+        command: allow
+        guard: event.hash != '' && (subject == 'dotenv' || (event.shown != '' && event.shown == event.hash))
+        effects:
+          sha256: event.hash
+        description: A .env allows whatever it reads now (no shown hash); a view needs the shown hash to equal the current one; an allow replaces a deny.
+        sources:
+          - path: internal/workspace/dotenv.go
+            symbol: workspace.AllowDotEnv
+          - path: internal/dotenv/decisions.go
+            symbol: Decisions.Allow
+          - path: internal/trustfile/trustfile.go
+            symbol: Decisions.AllowIfNote
+          - path: internal/workspace/artifact_view.go
+            symbol: workspace.AllowArtifactViewCtx
+      - from: Allowed
+        to: Allowed
+        event: ContentAllowed
+        command: allow
+        guard: event.hash != '' && (subject == 'dotenv' || (event.shown != '' && event.shown == event.hash))
+        effects:
+          sha256: event.hash
+        description: A .env allows whatever it reads now (no shown hash); a view needs the shown hash to equal the current one; an allow replaces a deny.
+        sources:
+          - path: internal/workspace/dotenv.go
+            symbol: workspace.AllowDotEnv
+          - path: internal/dotenv/decisions.go
+            symbol: Decisions.Allow
+          - path: internal/trustfile/trustfile.go
+            symbol: Decisions.AllowIfNote
+          - path: internal/workspace/artifact_view.go
+            symbol: workspace.AllowArtifactViewCtx
+      - from: Denied
+        to: Allowed
+        event: ContentAllowed
+        command: allow
+        guard: event.hash != '' && (subject == 'dotenv' || (event.shown != '' && event.shown == event.hash))
+        effects:
+          sha256: event.hash
+        description: A .env allows whatever it reads now (no shown hash); a view needs the shown hash to equal the current one; an allow replaces a deny.
+        sources:
+          - path: internal/workspace/dotenv.go
+            symbol: workspace.AllowDotEnv
+          - path: internal/dotenv/decisions.go
+            symbol: Decisions.Allow
+          - path: internal/trustfile/trustfile.go
+            symbol: Decisions.AllowIfNote
+          - path: internal/workspace/artifact_view.go
+            symbol: workspace.AllowArtifactViewCtx
+      - from: Undecided
+        to: Denied
+        event: ContentDenied
+        command: deny
+        effects:
+          sha256: ''''''
+        sources:
+          - path: internal/trustfile/trustfile.go
+            symbol: Decisions.Deny
+      - from: Allowed
+        to: Denied
+        event: ContentDenied
+        command: deny
+        effects:
+          sha256: ''''''
+        sources:
+          - path: internal/trustfile/trustfile.go
+            symbol: Decisions.Deny
+      - from: Denied
+        to: Denied
+        event: ContentDenied
+        command: deny
+        effects:
+          sha256: ''''''
+        sources:
+          - path: internal/trustfile/trustfile.go
+            symbol: Decisions.Deny
+      - from: Allowed
+        to: Undecided
+        event: DecisionRevoked
+        command: revoke
+        effects:
+          sha256: ''''''
+        sources:
+          - path: internal/trustfile/trustfile.go
+            symbol: Decisions.Revoke
+      - from: Denied
+        to: Undecided
+        event: DecisionRevoked
+        command: revoke
+        effects:
+          sha256: ''''''
+        sources:
+          - path: internal/trustfile/trustfile.go
+            symbol: Decisions.Revoke
+      - from: Undecided
+        to: Undecided
+        event: DecisionRevoked
+        command: revoke
+        effects:
+          sha256: ''''''
+        sources:
+          - path: internal/trustfile/trustfile.go
+            symbol: Decisions.Revoke
+meta: # written by DomainForge; do not edit
+  uri: df://com.sandwichlabs.slaw/trust/TrustDecision#01M8KX10G7K50ER4V3VRSHCC9P
+  fields:
+    path: df://com.sandwichlabs.slaw/trust/TrustDecision/path#01M8KX10G7J8VTTR7TK9Y789W6
+    subject: df://com.sandwichlabs.slaw/trust/TrustDecision/subject#01M8KX10G73X300SS1123WWHZ5
+    decision: df://com.sandwichlabs.slaw/trust/TrustDecision/decision#01M8KX10G71N4JCNHHHGMBZVGH
+    sha256: df://com.sandwichlabs.slaw/trust/TrustDecision/sha256#01M8KX10G7YB80ETVG1KXE6KHX
+  machines:
+    lifecycle:
+      uri: df://com.sandwichlabs.slaw/trust/TrustDecision/machine:lifecycle#01M8KX10G7E88K2P7N6JR3885A
+      states:
+        Undecided: df://com.sandwichlabs.slaw/trust/TrustDecision/machine:lifecycle/Undecided#01M8KX10G7ZHCG1NASFZ9F9Z06
+        Allowed: df://com.sandwichlabs.slaw/trust/TrustDecision/machine:lifecycle/Allowed#01M8KX10G7X7JZ4G9HGKFQX6N7
+        Denied: df://com.sandwichlabs.slaw/trust/TrustDecision/machine:lifecycle/Denied#01M8KX10G7PEWMQQB9DTJRQMNY
+      transitions:
+        Undecided:ContentAllowed:Allowed: df://com.sandwichlabs.slaw/trust/TrustDecision/machine:lifecycle/Undecided:ContentAllowed:Allowed#01M8KX10G7T8V27EH5K63RJF6P
+        Allowed:ContentAllowed:Allowed: df://com.sandwichlabs.slaw/trust/TrustDecision/machine:lifecycle/Allowed:ContentAllowed:Allowed#01M8KX10G70N5W4GRNP0XD6BN0
+        Denied:ContentAllowed:Allowed: df://com.sandwichlabs.slaw/trust/TrustDecision/machine:lifecycle/Denied:ContentAllowed:Allowed#01M8KX10G777V5FND9C9HZPF9W
+        Undecided:ContentDenied:Denied: df://com.sandwichlabs.slaw/trust/TrustDecision/machine:lifecycle/Undecided:ContentDenied:Denied#01M8KX10G79ZE65CMPHR5D04H5
+        Allowed:ContentDenied:Denied: df://com.sandwichlabs.slaw/trust/TrustDecision/machine:lifecycle/Allowed:ContentDenied:Denied#01M8KX10G7186FV4C7WWK9XZA2
+        Denied:ContentDenied:Denied: df://com.sandwichlabs.slaw/trust/TrustDecision/machine:lifecycle/Denied:ContentDenied:Denied#01M8KX10G7WYEH3EYQNY77EZG6
+        Allowed:DecisionRevoked:Undecided: df://com.sandwichlabs.slaw/trust/TrustDecision/machine:lifecycle/Allowed:DecisionRevoked:Undecided#01M8KX10G7WAF19Y2S8KC1QXDR
+        Denied:DecisionRevoked:Undecided: df://com.sandwichlabs.slaw/trust/TrustDecision/machine:lifecycle/Denied:DecisionRevoked:Undecided#01M8KX10G7R7ZCVE9V86MCA3H0
+        Undecided:DecisionRevoked:Undecided: df://com.sandwichlabs.slaw/trust/TrustDecision/machine:lifecycle/Undecided:DecisionRevoked:Undecided#01M8KX10G7JMDG2YQ27GRVY6YR
+  refs:
+    ContentAllowed: df://com.sandwichlabs.slaw/trust/ContentAllowed#01M8KX10G7PZ3M801RVD2SMDEN
+    ContentDenied: df://com.sandwichlabs.slaw/trust/ContentDenied#01M8KX10G7DWK10FZT903E7Q6Z
+    DecisionRevoked: df://com.sandwichlabs.slaw/trust/DecisionRevoked#01M8KX10G7W9GRBB1AJ2AHEWDM
+    REQ-010: df://com.sandwichlabs.slaw/requirements/REQ-010
+    REQ-011: df://com.sandwichlabs.slaw/requirements/REQ-011
+    REQ-012: df://com.sandwichlabs.slaw/requirements/REQ-012

@@ -1,0 +1,8 @@
+name: Semantics
+description: The semantic layer's definitions and the inbox of proposals an agent files and a person decides.
+sources:
+  - path: internal/semantics/proposals/model.go
+    symbol: proposals
+  - ref: docs/reference/semantics.md
+meta: # written by DomainForge; do not edit
+  uri: df://com.sandwichlabs.slaw/semantics#01M8KW6T4YSZAXTSR4KBJWDS7R

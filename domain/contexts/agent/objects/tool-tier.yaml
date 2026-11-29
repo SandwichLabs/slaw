@@ -1,0 +1,52 @@
+name: ToolTier
+kind: value_object
+description: Whether a tier lets a tool be called at all.
+requirements: [REQ-031]
+sources:
+  - path: internal/agents/tools.go
+    symbol: TierAllows
+  - path: internal/agents/sandbox.go
+    symbol: categoryPermissions
+fields:
+  - name: tool
+    type: string
+    required: true
+  - name: category
+    type: string
+    required: true
+    enum: [introspect, data, content, schema]
+  - name: tier
+    type: string
+    required: true
+  - name: allowed
+    type: boolean
+    required: true
+rules:
+  - id: R-032
+    expression: allowed == (tool == 'run_query' || (tier in ['read-only', 'read-write', 'full'] && category == 'introspect') || (tier in ['read-write', 'full'] && category in ['data', 'content']) || (tier == 'full' && category == 'schema'))
+    message: 'read-only: introspect; read-write adds data and content; full adds schema; run_query is gated per statement instead.'
+    requirements: [REQ-031]
+    tests:
+      - name: read-only reads
+        expect: pass
+        payload: {allowed: true, category: introspect, tier: read-only, tool: list_tables}
+      - name: read-only saves nothing
+        expect: pass
+        payload: {allowed: false, category: content, tier: read-only, tool: save_query}
+      - name: schema needs full
+        expect: pass
+        payload: {allowed: false, category: schema, tier: read-write, tool: create_table}
+      - name: unknown tier allows nothing
+        expect: pass
+        payload: {allowed: false, category: introspect, tier: admin, tool: list_tables}
+meta: # written by DomainForge; do not edit
+  uri: df://com.sandwichlabs.slaw/agent/ToolTier#01M8KXKZ30BH6BT8DBCEJFKYN1
+  fields:
+    tool: df://com.sandwichlabs.slaw/agent/ToolTier/tool#01M8KXKZ30P6P9AGYGBZ6XBPCV
+    category: df://com.sandwichlabs.slaw/agent/ToolTier/category#01M8KXKZ306945KYX27BJ7SP1G
+    tier: df://com.sandwichlabs.slaw/agent/ToolTier/tier#01M8KXKZ30VED16ZD1P2QWCD43
+    allowed: df://com.sandwichlabs.slaw/agent/ToolTier/allowed#01M8KXKZ30VDC9F5RPCQA91QG9
+  rules:
+    R-032: df://com.sandwichlabs.slaw/agent/ToolTier/rule:R-032#01M8KXKZ308B324TJPRECA70WW
+  refs:
+    REQ-031: df://com.sandwichlabs.slaw/requirements/REQ-031

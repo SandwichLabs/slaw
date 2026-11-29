@@ -1,0 +1,74 @@
+name: ReceiptRead
+kind: value_object
+description: One get_receipt call and whether it returned the receipt.
+requirements: [REQ-032]
+sources:
+  - path: internal/agents/receipts.go
+    symbol: Handler.handleGetReceipt
+fields:
+  - name: session
+    type: string
+    required: true
+    description: The agent session on the context; empty when there is none.
+  - name: idValid
+    type: boolean
+    required: true
+  - name: found
+    type: boolean
+    required: true
+  - name: actor
+    type: string
+    required: true
+    enum: [agent, person, none]
+  - name: receiptSession
+    type: string
+    required: true
+  - name: returned
+    type: boolean
+    required: true
+rules:
+  - id: R-038
+    expression: returned == (session != '' && idValid && found && actor == 'agent' && receiptSession != '' && receiptSession == session)
+    message: A receipt is returned only to the agent session that minted it.
+    requirements: [REQ-032]
+    tests:
+      - name: own receipt
+        expect: pass
+        payload:
+          actor: agent
+          found: true
+          idValid: true
+          receiptSession: c1
+          returned: true
+          session: c1
+      - name: another session
+        expect: pass
+        payload:
+          actor: agent
+          found: true
+          idValid: true
+          receiptSession: c1
+          returned: false
+          session: c2
+      - name: a person's receipt
+        expect: pass
+        payload:
+          actor: person
+          found: true
+          idValid: true
+          receiptSession: ""
+          returned: false
+          session: c1
+meta: # written by DomainForge; do not edit
+  uri: df://com.sandwichlabs.slaw/agent/ReceiptRead#01M8KXKZ30R6G79S8YX09EHQP5
+  fields:
+    session: df://com.sandwichlabs.slaw/agent/ReceiptRead/session#01M8KXKZ30GC7C9NECV9P57N69
+    idValid: df://com.sandwichlabs.slaw/agent/ReceiptRead/idValid#01M8KXKZ30EE3PBD1MMV69KD3C
+    found: df://com.sandwichlabs.slaw/agent/ReceiptRead/found#01M8KXKZ30Q482A80DRSSDSK23
+    actor: df://com.sandwichlabs.slaw/agent/ReceiptRead/actor#01M8KXKZ30B1TQAQKYQ5WD0MWB
+    receiptSession: df://com.sandwichlabs.slaw/agent/ReceiptRead/receiptSession#01M8KXKZ3044Q47YRGEMD6VQJG
+    returned: df://com.sandwichlabs.slaw/agent/ReceiptRead/returned#01M8KXKZ3009XADE6HMJE7R0P7
+  rules:
+    R-038: df://com.sandwichlabs.slaw/agent/ReceiptRead/rule:R-038#01M8KXKZ30PYZQA1Q4WNQ9HZEN
+  refs:
+    REQ-032: df://com.sandwichlabs.slaw/requirements/REQ-032

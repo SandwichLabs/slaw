@@ -1,0 +1,47 @@
+name: SqlTier
+kind: value_object
+description: Whether run_query's tier allows one classified statement.
+requirements: [REQ-031]
+sources:
+  - path: internal/agents/sql_classify.go
+    symbol: SandboxConfig.checkSQLClass
+fields:
+  - name: class
+    type: string
+    required: true
+    enum: [read, write, ddl, other]
+  - name: tier
+    type: string
+    required: true
+  - name: secretsDenied
+    type: boolean
+    required: true
+  - name: allowed
+    type: boolean
+    required: true
+rules:
+  - id: R-033
+    expression: allowed == (!secretsDenied && class != 'other' && (tier == 'full' || (tier == 'read-write' && class != 'ddl') || (tier == 'read-only' && class == 'read')))
+    message: A statement the policy cannot classify, or that touches secrets, is refused in every tier; read-only runs reads; read-write adds writes; full adds DDL.
+    requirements: [REQ-031]
+    tests:
+      - name: read-only insert
+        expect: pass
+        payload: {allowed: false, class: write, secretsDenied: false, tier: read-only}
+      - name: full other
+        expect: pass
+        payload: {allowed: false, class: other, secretsDenied: false, tier: full}
+      - name: read-write ddl
+        expect: pass
+        payload: {allowed: false, class: ddl, secretsDenied: false, tier: read-write}
+meta: # written by DomainForge; do not edit
+  uri: df://com.sandwichlabs.slaw/agent/SqlTier#01M8KXKZ30PS9JVBJ727W83Q49
+  fields:
+    class: df://com.sandwichlabs.slaw/agent/SqlTier/class#01M8KXKZ30AXBMTR8HEENGSENF
+    tier: df://com.sandwichlabs.slaw/agent/SqlTier/tier#01M8KXKZ30Q505ZDN89W11HK3D
+    secretsDenied: df://com.sandwichlabs.slaw/agent/SqlTier/secretsDenied#01M8KXKZ30N1QPWYP92QYCD261
+    allowed: df://com.sandwichlabs.slaw/agent/SqlTier/allowed#01M8KXKZ30Q21ZAQCGZ2M2F6PH
+  rules:
+    R-033: df://com.sandwichlabs.slaw/agent/SqlTier/rule:R-033#01M8KXKZ30941JKV0N7QHV4FXV
+  refs:
+    REQ-031: df://com.sandwichlabs.slaw/requirements/REQ-031

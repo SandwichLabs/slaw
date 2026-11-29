@@ -1,0 +1,81 @@
+name: WriteGate
+kind: value_object
+description: 'One write''s target connection after the tier allowed it: refused, asked, or run without asking.'
+requirements: [REQ-031]
+sources:
+  - path: internal/agents/policy_handler.go
+    symbol: writeGates
+  - path: internal/agents/handler.go
+    symbol: Handler.Handle
+    note: the approval condition is inline
+  - path: internal/agents/handler_query.go
+    symbol: Handler.runQuery
+fields:
+  - name: system
+    type: boolean
+    required: true
+    description: DuckDB's system catalog.
+  - name: readOnly
+    type: boolean
+    required: true
+  - name: local
+    type: boolean
+    required: true
+    description: A duckdb or sqlite file that is not remote.
+  - name: askBeforeChanges
+    type: boolean
+    required: true
+  - name: exempt
+    type: boolean
+    required: true
+    description: propose_definition (the person's accept is the approval).
+  - name: outcome
+    type: string
+    required: true
+    enum: [refused, asked, runs]
+rules:
+  - id: R-034
+    expression: 'outcome == (system || readOnly ? ''refused'' : ((askBeforeChanges && !exempt) || !local) ? ''asked'' : ''runs'')'
+    message: A read-only or system target refuses the write; a non-local one is always asked; else Ask before changes decides.
+    requirements: [REQ-031]
+    tests:
+      - name: remote with ask off is still asked
+        expect: pass
+        payload:
+          askBeforeChanges: false
+          exempt: false
+          local: false
+          outcome: asked
+          readOnly: false
+          system: false
+      - name: local with ask off runs
+        expect: pass
+        payload:
+          askBeforeChanges: false
+          exempt: false
+          local: true
+          outcome: runs
+          readOnly: false
+          system: false
+      - name: read-only refuses
+        expect: pass
+        payload:
+          askBeforeChanges: true
+          exempt: false
+          local: true
+          outcome: refused
+          readOnly: true
+          system: false
+meta: # written by DomainForge; do not edit
+  uri: df://com.sandwichlabs.slaw/agent/WriteGate#01M8KXKZ30N0RBDGAYXCE0RJSZ
+  fields:
+    system: df://com.sandwichlabs.slaw/agent/WriteGate/system#01M8KXKZ30X651JXGJGEMVRXR0
+    readOnly: df://com.sandwichlabs.slaw/agent/WriteGate/readOnly#01M8KXKZ30SXA1JZPNYE7MGSAS
+    local: df://com.sandwichlabs.slaw/agent/WriteGate/local#01M8KXKZ3036F10GEZG23H1F1F
+    askBeforeChanges: df://com.sandwichlabs.slaw/agent/WriteGate/askBeforeChanges#01M8KXKZ3067Z5FJ8HP1AN49N6
+    exempt: df://com.sandwichlabs.slaw/agent/WriteGate/exempt#01M8KXKZ30V31KBJAT1S6P7P5E
+    outcome: df://com.sandwichlabs.slaw/agent/WriteGate/outcome#01M8KXKZ30NEN6BW79HRRWES2W
+  rules:
+    R-034: df://com.sandwichlabs.slaw/agent/WriteGate/rule:R-034#01M8KXKZ30GB4837EGXT447FMR
+  refs:
+    REQ-031: df://com.sandwichlabs.slaw/requirements/REQ-031

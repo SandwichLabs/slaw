@@ -36,6 +36,9 @@ task studio:dev   # Wails dev server (NOT bare `wails dev`: needs -tags webkit2_
 task build:studio # Studio desktop app (build:studio:linux on Linux); stamps the version, then restores wails.json
 scripts/gen-icons.sh  # regenerate appicon.png + Linux icons from studio/build/icon/slaw.svg
 go test -v ./internal/workspace/   # one package
+task domain:verify # agreement tests: the code against the DomainForge model (Go only; also in task test)
+task domain:check  # the model itself: validate, rule cases, gen/ current, TLA+ (needs the domainforge binary, domain/README.md)
+task domain:gen    # regenerate domain/gen/ after a model change, then the agreement tests
 ast-grep scan -c tools/ast-grep/sgconfig.yml cmd internal studio  # architecture rules (CI-blocking at error severity), incl. ts-window-go-outside-binding-layer
 ```
 
@@ -103,6 +106,7 @@ internal/
 editors/            Neovim plugin, Helix and eglot setup for `slaw lsp` (`docs/reference/editor.md`)
 legal.go            repo-root package embedding LICENSE, NOTICE and the generated THIRD_PARTY_NOTICES.md (`task notices`)
 docs/                see docs/README.md
+domain/              the DomainForge model of Slaw (`domain/README.md`): contexts Semantics (proposal lifecycle), Trust (.env/view/page decisions), Watches, Agent (tiers, write gate, approvals, receipts) under `contexts/`, each element citing its code; `gen/eval/go` is the generated evaluator (package domaineval, committed, never hand-edited) that `domain/verify/*_test.go` and `internal/agents/domain_agrees_test.go` (the unexported gates) check the real code against
 ```
 
 ## Key concepts
@@ -140,6 +144,7 @@ docs/                see docs/README.md
 - **Focus is visible**: `theme/bridge.css` owns the `:focus-visible` ring; never `outline: none` without it. Ad-hoc modals use `composables/useModal.ts`.
 - **QA in a real browser**: Rodney against the Wails-bound dev server at `:34115` (see `docs/contributing/rodney.md`); Vitest specs are supplementary, never the acceptance criterion. The older Rodney verification protocol is in `docs/archive/parity-remediation-plan.md` §1.
 - **Docs move with code**: keep `docs/reference/` and the architecture tree above current; `internal/docsref` fails when they drift.
+- **The model moves with code** (`domain/README.md`): a change to a modelled lifecycle or rule (proposals, trust decisions, watches, agent policy) changes `domain/contexts/` first, then `task domain:gen`, then the code until the agreement tests pass. A failing agreement test means the code and the model disagree: decide which is right and fix that one; never weaken the test or bend the model. A new agreement test gets a mutation check (break the model once, see it fail).
 - **Releases** are `.github/workflows/release.yml`: push a `v*` tag and it builds natively on four runners, stamps the version with ldflags, and creates a draft release. No GoReleaser.
 
 ## Design principles

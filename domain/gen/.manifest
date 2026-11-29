@@ -1,0 +1,421 @@
+{
+  "generated_by": "domainforge",
+  "model": "df://com.sandwichlabs.slaw",
+  "files": [
+    {
+      "path": "gen/docs/README.md",
+      "target": "docs",
+      "sha256": "48f3ab29247eec5f9bbff28518ca7a3fde8f5de26046ec6bea9ba55281c03483"
+    },
+    {
+      "path": "gen/docs/agent.md",
+      "target": "docs",
+      "sha256": "40bc56e8ee13c73d6ea94ab5d866e323cfdb559a9154bbc4a092c7ecbf2f941e"
+    },
+    {
+      "path": "gen/docs/glossary.md",
+      "target": "docs",
+      "sha256": "b9e11b1084f4aa5d662967511576be76e89a8c89e5339def172af02f76d701d3"
+    },
+    {
+      "path": "gen/docs/requirements.md",
+      "target": "docs",
+      "sha256": "04d401cb22a3f70c1d68edd58a2c41907f1ce4ddac4864343b735866da6a1b6d"
+    },
+    {
+      "path": "gen/docs/semantics.md",
+      "target": "docs",
+      "sha256": "112b5a799bd5595f69fe42375769cb3b1da20d7071649864a943379fbc39f7fa"
+    },
+    {
+      "path": "gen/docs/trust.md",
+      "target": "docs",
+      "sha256": "3bb86381f3a37559e079ccbee40aa2976c6ef32cc6c82f1e0e1e65ad9a298cd9"
+    },
+    {
+      "path": "gen/docs/watches.md",
+      "target": "docs",
+      "sha256": "0644784df14d548f9ef31fde6eda72da51fc608e456c651885942a30c30ded42"
+    },
+    {
+      "path": "gen/eval/bundle.json",
+      "target": "eval",
+      "sha256": "e05e93f895d4b1f09aa86f0f78db81e9e4d99434527e5aec0656fe29f4f09279"
+    },
+    {
+      "path": "gen/eval/go/bundle.go",
+      "target": "eval",
+      "sha256": "86ce444523f345d5e458e933fe17ca16d0f1d0a53f766d43642c3271195e6b85"
+    },
+    {
+      "path": "gen/eval/go/bundle.json",
+      "target": "eval",
+      "sha256": "e05e93f895d4b1f09aa86f0f78db81e9e4d99434527e5aec0656fe29f4f09279"
+    },
+    {
+      "path": "gen/eval/go/comp.go",
+      "target": "eval",
+      "sha256": "68413085c770bee20a817b5b999e28e896a2771c96deb016c0e9a872d9814922"
+    },
+    {
+      "path": "gen/eval/go/decimal.go",
+      "target": "eval",
+      "sha256": "2d9ed7e2cd4806c1ae8e0d014b415fb38cab7156a9e6ff4a846b2f9b358bd7c4"
+    },
+    {
+      "path": "gen/eval/go/decops.go",
+      "target": "eval",
+      "sha256": "becd6b7e14c4dc3ccbb2d3e7acc66279dffc210d513c9a33ee715108e94736ae"
+    },
+    {
+      "path": "gen/eval/go/document.go",
+      "target": "eval",
+      "sha256": "879b9efb4a56bac97c42b326b095c0c0ae0c11ad527f809f317e051839fc0084"
+    },
+    {
+      "path": "gen/eval/go/eval.go",
+      "target": "eval",
+      "sha256": "76d0bb23149d682bc3365a6a923207befcc0f49543687a11eb956a9e959f96dc"
+    },
+    {
+      "path": "gen/eval/go/eval_test.go",
+      "target": "eval",
+      "sha256": "822b5c7e83063319e8c772d0f44d9d4ccaa3bf244d2fa5ad5ba46b4dd6976230"
+    },
+    {
+      "path": "gen/eval/go/expr.go",
+      "target": "eval",
+      "sha256": "fb7577fa2ad2c2ee7e58ad2b5a83205042ecfa4e5ee940ca2e501669270f2f9e"
+    },
+    {
+      "path": "gen/eval/go/ext.go",
+      "target": "eval",
+      "sha256": "d338b3190cee20da8f633d722b83139edcaec0316fb1aa86371654fa4602c166"
+    },
+    {
+      "path": "gen/eval/go/flow.go",
+      "target": "eval",
+      "sha256": "c87f7a6663b1495d2a45a23a6e9a67d5a370904ceee1a74dff4032f15be568dc"
+    },
+    {
+      "path": "gen/eval/go/machine.go",
+      "target": "eval",
+      "sha256": "0699192503306f0b6d414701a16551d5cb102a3f8f56882133abce9b2e9e1256"
+    },
+    {
+      "path": "gen/eval/go/object.go",
+      "target": "eval",
+      "sha256": "4e94d6bbb315db967012491f5da687f12727fcfd0aca68f51590096c61336131"
+    },
+    {
+      "path": "gen/eval/go/payload.go",
+      "target": "eval",
+      "sha256": "1be47b59484cb650d15b8dcff6fde8e444bdfe93921dcf1271bc6c738b9e099e"
+    },
+    {
+      "path": "gen/eval/go/regex.go",
+      "target": "eval",
+      "sha256": "eb3d54ccec095c831a821bd6d365c3c28ccd152c6b3a2134fc6f26fb89cbfac2"
+    },
+    {
+      "path": "gen/eval/go/sort.go",
+      "target": "eval",
+      "sha256": "07cac8631ffa955385333d2dd776ffb2cc713c0606779383383a9fa551c593f2"
+    },
+    {
+      "path": "gen/eval/go/time.go",
+      "target": "eval",
+      "sha256": "ed260f02e7f66e8da9ea3c66c9575da3d1658d36546d3f97d6598f36665c19b6"
+    },
+    {
+      "path": "gen/eval/go/value.go",
+      "target": "eval",
+      "sha256": "5adc6a703d9a045f6329ecc74ba84995525ff2dfb548ce4bf874fb36492256b1"
+    },
+    {
+      "path": "gen/tla/Agent_AgentWrite.cfg",
+      "target": "tla",
+      "sha256": "1ff23e122c4c7514417e502d0c5676501e1a31a635921f2036b4478495d9b47e"
+    },
+    {
+      "path": "gen/tla/Agent_AgentWrite.tla",
+      "target": "tla",
+      "sha256": "2b5aeeca09c920444b6c1e939b1ff9da96f25834cd0472116ff193d1700b4ea3"
+    },
+    {
+      "path": "gen/tla/Agent_AgentWrite.witness.cfg",
+      "target": "tla",
+      "sha256": "ef04909c1cdfbb76b9171bd0d31f62dd88c934f230c94ca1623ed8aaf1e97dcd"
+    },
+    {
+      "path": "gen/tla/Agent_Approval_lifecycle.cfg",
+      "target": "tla",
+      "sha256": "0173ea618a0834ce6c1b08ba2da10ee9262e90adea115187fca029f57e233b12"
+    },
+    {
+      "path": "gen/tla/Agent_Approval_lifecycle.tla",
+      "target": "tla",
+      "sha256": "d03e44ed250ab4a094e45d434a1a0ee5032dc8c28c8b6114f617176be72288be"
+    },
+    {
+      "path": "gen/tla/Agent_Approval_lifecycle.witness.cfg",
+      "target": "tla",
+      "sha256": "caa42b3f0e19dd4d08972c2864d3b42ef40fc846ffa41180747c94489b85ae48"
+    },
+    {
+      "path": "gen/tla/Agent_Mint_rules.cfg",
+      "target": "tla",
+      "sha256": "93cd676e33e19f8ec384ab5e74aa66176bc926d618a45d297a9409ca3ba4784a"
+    },
+    {
+      "path": "gen/tla/Agent_Mint_rules.tla",
+      "target": "tla",
+      "sha256": "da301e93f1926c671de8d11d3c13a086c1f0fdb763fe076769c1cab705bee846"
+    },
+    {
+      "path": "gen/tla/Agent_Mint_rules.witness.cfg",
+      "target": "tla",
+      "sha256": "222f485db7b54f5e8101245ae91f4ba4434fd8653dd2a1afeb972f1f48a0d629"
+    },
+    {
+      "path": "gen/tla/Agent_ParamKept_rules.cfg",
+      "target": "tla",
+      "sha256": "a546d47f7031dc5bbf31605451cda7396893fc76559977a22276df2e27f8763d"
+    },
+    {
+      "path": "gen/tla/Agent_ParamKept_rules.tla",
+      "target": "tla",
+      "sha256": "25469ed53c44ac31c72785148f15d75a182b994a12d18c0b7930b3d00691b475"
+    },
+    {
+      "path": "gen/tla/Agent_ParamKept_rules.witness.cfg",
+      "target": "tla",
+      "sha256": "0e45567a2073d7591c65a4e9759e11e00f35c0462c3d668a91148cf32c25f436"
+    },
+    {
+      "path": "gen/tla/Agent_PolicyResolution_rules.cfg",
+      "target": "tla",
+      "sha256": "4082dae97ee805c85b3a75df6550a005cc3af47f505b681b76bbdb828e64d761"
+    },
+    {
+      "path": "gen/tla/Agent_PolicyResolution_rules.tla",
+      "target": "tla",
+      "sha256": "9507b219d9d6fc48f2a54e0439fac292721462fe034898fe8a318caa3cfab91b"
+    },
+    {
+      "path": "gen/tla/Agent_PolicyResolution_rules.witness.cfg",
+      "target": "tla",
+      "sha256": "9306d64602a9ce4f62e413fbc5bcab647aa9b56e8a849cc592777d08dc5b90d1"
+    },
+    {
+      "path": "gen/tla/Agent_ReceiptRead_rules.cfg",
+      "target": "tla",
+      "sha256": "93cd676e33e19f8ec384ab5e74aa66176bc926d618a45d297a9409ca3ba4784a"
+    },
+    {
+      "path": "gen/tla/Agent_ReceiptRead_rules.tla",
+      "target": "tla",
+      "sha256": "bf04377d539003fd2beb1596376798e1c4ee99ea5f3d2d9383290b461f24c1e3"
+    },
+    {
+      "path": "gen/tla/Agent_ReceiptRead_rules.witness.cfg",
+      "target": "tla",
+      "sha256": "060bf50301f4d121651a1d58fe1fdc93f41260078eba400ae0f6f84f8f8db5e1"
+    },
+    {
+      "path": "gen/tla/Agent_RetentionPolicy_rules.cfg",
+      "target": "tla",
+      "sha256": "f0309f4ecf87260a59da1effb42db2a0c380126ab00a8d22211d0a8b71f8691f"
+    },
+    {
+      "path": "gen/tla/Agent_RetentionPolicy_rules.tla",
+      "target": "tla",
+      "sha256": "6ae059458fd77a8708a2c84d81bd4a8aa6fe88a4fb1af6cfc41b3e8061886dcb"
+    },
+    {
+      "path": "gen/tla/Agent_RetentionPolicy_rules.witness.cfg",
+      "target": "tla",
+      "sha256": "b28a0a11a30caa29c55d3bad09840714a12478a318853e67702adf1ab85c6b1b"
+    },
+    {
+      "path": "gen/tla/Agent_SqlTier_rules.cfg",
+      "target": "tla",
+      "sha256": "93cd676e33e19f8ec384ab5e74aa66176bc926d618a45d297a9409ca3ba4784a"
+    },
+    {
+      "path": "gen/tla/Agent_SqlTier_rules.tla",
+      "target": "tla",
+      "sha256": "5c771a14f6f96b1b34dd2d86117aad69fd5bd3a4b6bed9a5f34c7ba9407527f1"
+    },
+    {
+      "path": "gen/tla/Agent_SqlTier_rules.witness.cfg",
+      "target": "tla",
+      "sha256": "6f1968ec596eaa99f56221792f35da9c1274e67701137a93d04961ed9f63a360"
+    },
+    {
+      "path": "gen/tla/Agent_ToolTier_rules.cfg",
+      "target": "tla",
+      "sha256": "93cd676e33e19f8ec384ab5e74aa66176bc926d618a45d297a9409ca3ba4784a"
+    },
+    {
+      "path": "gen/tla/Agent_ToolTier_rules.tla",
+      "target": "tla",
+      "sha256": "bc5a8b9bdd2b3768a5f833eb656194509608fc61e8eb9ce1815994f649268f18"
+    },
+    {
+      "path": "gen/tla/Agent_ToolTier_rules.witness.cfg",
+      "target": "tla",
+      "sha256": "d59d307762a62bf95e5dea801bd6c9c729e83fbf842d465e46f2313f22181140"
+    },
+    {
+      "path": "gen/tla/Agent_WriteGate_rules.cfg",
+      "target": "tla",
+      "sha256": "93cd676e33e19f8ec384ab5e74aa66176bc926d618a45d297a9409ca3ba4784a"
+    },
+    {
+      "path": "gen/tla/Agent_WriteGate_rules.tla",
+      "target": "tla",
+      "sha256": "9f0ce24fee833043042634ff2763ed508d0183c00da5ef6f3c075a762165a4d8"
+    },
+    {
+      "path": "gen/tla/Agent_WriteGate_rules.witness.cfg",
+      "target": "tla",
+      "sha256": "072415c8be93a765a235499ca04f68716c3cdab76bf661f90f491b2b1e4c3ead"
+    },
+    {
+      "path": "gen/tla/Semantics_DecideProposal.cfg",
+      "target": "tla",
+      "sha256": "5374a36e5c3954f616eeefa282d6d27cc536a8e09b3c390893a2493df56aeac7"
+    },
+    {
+      "path": "gen/tla/Semantics_DecideProposal.tla",
+      "target": "tla",
+      "sha256": "520ba8f6acf59524cce05bce75049d6fcade2d52153ce234f25c016a9931c240"
+    },
+    {
+      "path": "gen/tla/Semantics_DecideProposal.witness.cfg",
+      "target": "tla",
+      "sha256": "32896bfdebde083178a451bc9705ebc3acc4cc05a18f2a02922dde327f44575e"
+    },
+    {
+      "path": "gen/tla/Semantics_Proposal_lifecycle.cfg",
+      "target": "tla",
+      "sha256": "e5531b4258183b0a42192408069dee3993cdad31cd616f206b1d6e2d13ea976b"
+    },
+    {
+      "path": "gen/tla/Semantics_Proposal_lifecycle.tla",
+      "target": "tla",
+      "sha256": "2faf5361423a4693e44236774c7fdf0b6f59f56555f94b80f787e5887472b636"
+    },
+    {
+      "path": "gen/tla/Semantics_Proposal_lifecycle.witness.cfg",
+      "target": "tla",
+      "sha256": "c9bc1874db7d00fe7259a9a6e9efe8d06e7f248a745d9199209ec1763861f8bb"
+    },
+    {
+      "path": "gen/tla/Semantics_Proposal_rules.cfg",
+      "target": "tla",
+      "sha256": "4082dae97ee805c85b3a75df6550a005cc3af47f505b681b76bbdb828e64d761"
+    },
+    {
+      "path": "gen/tla/Semantics_Proposal_rules.tla",
+      "target": "tla",
+      "sha256": "f8ecd9a58c10a6155ea63a64cec7a4c460374f81cfebd9174e5bef8f0db266c4"
+    },
+    {
+      "path": "gen/tla/Semantics_Proposal_rules.witness.cfg",
+      "target": "tla",
+      "sha256": "17f8ff21d32ce3855a96969dab24149251be2a7c657f9c1a2b59566d0527a81a"
+    },
+    {
+      "path": "gen/tla/Trust_AllowView.cfg",
+      "target": "tla",
+      "sha256": "5374a36e5c3954f616eeefa282d6d27cc536a8e09b3c390893a2493df56aeac7"
+    },
+    {
+      "path": "gen/tla/Trust_AllowView.tla",
+      "target": "tla",
+      "sha256": "d2f5647b4110eabd238ebbf5e0ea5307f22e00fa43f605ecd995bc61cecef8b0"
+    },
+    {
+      "path": "gen/tla/Trust_AllowView.witness.cfg",
+      "target": "tla",
+      "sha256": "1bfc7e5513ebf5574a4b3eccbd65f629bfe74b1a73ba9e493fd01c305709288c"
+    },
+    {
+      "path": "gen/tla/Trust_TrustDecision_lifecycle.cfg",
+      "target": "tla",
+      "sha256": "e4549e43158bf96125d24424509039589ff3d18e201fa3314efda92407b3d541"
+    },
+    {
+      "path": "gen/tla/Trust_TrustDecision_lifecycle.tla",
+      "target": "tla",
+      "sha256": "05035ae5fe454fc65d2cbb7d5a61e0bd81a27b70e1c19f1858485ae28e511870"
+    },
+    {
+      "path": "gen/tla/Trust_TrustDecision_lifecycle.witness.cfg",
+      "target": "tla",
+      "sha256": "cee2c6f63492a018c3308dc47571e0b5ebe27cc11131961a41d7b5fd6b50f7a2"
+    },
+    {
+      "path": "gen/tla/Trust_TrustReading_rules.cfg",
+      "target": "tla",
+      "sha256": "93cd676e33e19f8ec384ab5e74aa66176bc926d618a45d297a9409ca3ba4784a"
+    },
+    {
+      "path": "gen/tla/Trust_TrustReading_rules.tla",
+      "target": "tla",
+      "sha256": "0966809273bace49f8412e2d2af15ae7d22b34b221e8ddfa5fbb1219e0061ed5"
+    },
+    {
+      "path": "gen/tla/Trust_TrustReading_rules.witness.cfg",
+      "target": "tla",
+      "sha256": "927083f659166999c9f1a1a77f47484422dc2c3d1bb8f301bcf605d832db9cb6"
+    },
+    {
+      "path": "gen/tla/Watches_CheckRun_rules.cfg",
+      "target": "tla",
+      "sha256": "a546d47f7031dc5bbf31605451cda7396893fc76559977a22276df2e27f8763d"
+    },
+    {
+      "path": "gen/tla/Watches_CheckRun_rules.tla",
+      "target": "tla",
+      "sha256": "2aa86690d8902a9c109e6828789a9c2cc56d5e9679ed80f856b47f22507de37c"
+    },
+    {
+      "path": "gen/tla/Watches_CheckRun_rules.witness.cfg",
+      "target": "tla",
+      "sha256": "27af7f08670c2b72f28b6b1b1675a6a17149315b7fd2b6b2902d74b8b5577913"
+    },
+    {
+      "path": "gen/tla/Watches_WatchCheck_rules.cfg",
+      "target": "tla",
+      "sha256": "ec51a5567a0cfa05efa750be2cedc3226924f7d8a318afa50827be9721de06bf"
+    },
+    {
+      "path": "gen/tla/Watches_WatchCheck_rules.tla",
+      "target": "tla",
+      "sha256": "54bca4b79f71623c5ce53e7e4890298f287ca7431e47d3fda2a770ca1c067521"
+    },
+    {
+      "path": "gen/tla/Watches_WatchCheck_rules.witness.cfg",
+      "target": "tla",
+      "sha256": "0aa044c548f5027673842ab71b2d3b5b0e8f6285fc79a99ca1f00cb47d2aa672"
+    },
+    {
+      "path": "gen/tla/Watches_Watch_rules.cfg",
+      "target": "tla",
+      "sha256": "ec51a5567a0cfa05efa750be2cedc3226924f7d8a318afa50827be9721de06bf"
+    },
+    {
+      "path": "gen/tla/Watches_Watch_rules.tla",
+      "target": "tla",
+      "sha256": "b80530d13681a7451da16c13e48270022a8b66ed41eba62d109524214f46c293"
+    },
+    {
+      "path": "gen/tla/Watches_Watch_rules.witness.cfg",
+      "target": "tla",
+      "sha256": "c7aede117e3e6918353aecf80b48caa614e437ada237d0b6edd677389f9ea219"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+name: CheckRun
+kind: value_object
+description: One `slaw watch check` that ran to the end (a cancel or a refusal exits 2 before this).
+requirements: [REQ-023]
+sources:
+  - path: cmd/watch.go
+    symbol: watchExit
+fields:
+  - name: alerts
+    type: integer
+    required: true
+    min: 0
+  - name: errors
+    type: integer
+    required: true
+    min: 0
+  - name: exitCode
+    type: integer
+    required: true
+    min: 0
+    max: 2
+rules:
+  - id: R-024
+    expression: 'exitCode == (alerts > 0 ? 1 : errors > 0 ? 2 : 0)'
+    message: An alert wins over an error, and either exits non-zero.
+    requirements: [REQ-023]
+    sources:
+      - path: cmd/watch.go
+        symbol: watchExit
+    tests:
+      - name: all ok
+        expect: pass
+        payload: {alerts: 0, errors: 0, exitCode: 0}
+      - name: an alert and an error
+        expect: pass
+        payload: {alerts: 1, errors: 1, exitCode: 1}
+      - name: only errors
+        expect: pass
+        payload: {alerts: 0, errors: 2, exitCode: 2}
+      - name: an error read as fine
+        expect: fail
+        payload: {alerts: 0, errors: 1, exitCode: 0}
+meta: # written by DomainForge; do not edit
+  uri: df://com.sandwichlabs.slaw/watches/CheckRun#01M8KXDCDJKWNPBVCY3R74KJWZ
+  fields:
+    alerts: df://com.sandwichlabs.slaw/watches/CheckRun/alerts#01M8KXDCDJ2CY9SDW0QJKDGVM2
+    errors: df://com.sandwichlabs.slaw/watches/CheckRun/errors#01M8KXDCDJXHYJ6HN1X30VSNAH
+    exitCode: df://com.sandwichlabs.slaw/watches/CheckRun/exitCode#01M8KXDCDJZKJ1QYGN4F3VPVHC
+  rules:
+    R-024: df://com.sandwichlabs.slaw/watches/CheckRun/rule:R-024#01M8KXDCDJ2J8AFGRQ0XQ5SDZA
+  refs:
+    REQ-023: df://com.sandwichlabs.slaw/requirements/REQ-023

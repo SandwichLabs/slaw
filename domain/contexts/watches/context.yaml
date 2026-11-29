@@ -1,0 +1,8 @@
+name: Watches
+description: Standing questions as files, checked only for a person (slaw watch check, Studio's Watches view), never by an agent tool.
+sources:
+  - path: internal/watches/model.go
+    symbol: watches
+  - ref: docs/reference/watches.md
+meta: # written by DomainForge; do not edit
+  uri: df://com.sandwichlabs.slaw/watches#01M8KXDCDJVRJF2EK314Z5XKKE

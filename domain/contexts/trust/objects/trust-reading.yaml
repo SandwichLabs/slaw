@@ -1,0 +1,62 @@
+name: TrustReading
+kind: value_object
+description: One question to a decision store, where a path stands for content with a hash, and the state it reported.
+sources:
+  - path: internal/trustfile/trustfile.go
+    symbol: Decisions.State
+  - path: internal/dotenv/decisions.go
+    symbol: Decisions.State
+  - path: internal/workspace/artifact_view.go
+    symbol: workspace.ArtifactViewStateCtx
+fields:
+  - name: decision
+    type: string
+    required: true
+    enum: [undecided, allowed, denied]
+  - name: sha256
+    type: string
+    required: true
+  - name: hash
+    type: string
+    required: true
+    description: The current content's hash; empty when the content is absent or unusable.
+  - name: reported
+    type: string
+    required: true
+    enum: [none, undecided, allowed, changed, denied]
+rules:
+  - id: R-010
+    expression: 'reported == (hash == '''' ? ''none'' : decision == ''denied'' ? ''denied'' : decision == ''undecided'' ? ''undecided'' : sha256 == hash ? ''allowed'' : ''changed'')'
+    message: The reported state follows the decision table (no content is none; a deny ignores the hash; an allow of another hash is changed).
+    requirements: [REQ-010, REQ-011]
+    tests:
+      - name: no content
+        expect: pass
+        payload: {decision: denied, hash: "", reported: none, sha256: ""}
+      - name: deny survives an edit
+        expect: pass
+        payload: {decision: denied, hash: h2, reported: denied, sha256: ""}
+      - name: allowed as is
+        expect: pass
+        payload: {decision: allowed, hash: h1, reported: allowed, sha256: h1}
+      - name: edited after allow
+        expect: pass
+        payload: {decision: allowed, hash: h2, reported: changed, sha256: h1}
+      - name: edited but reported allowed
+        expect: fail
+        payload: {decision: allowed, hash: h2, reported: allowed, sha256: h1}
+      - name: nothing stored
+        expect: pass
+        payload: {decision: undecided, hash: h1, reported: undecided, sha256: ""}
+meta: # written by DomainForge; do not edit
+  uri: df://com.sandwichlabs.slaw/trust/TrustReading#01M8KX10G7P3R564BA0CY6H08S
+  fields:
+    decision: df://com.sandwichlabs.slaw/trust/TrustReading/decision#01M8KX10G71EY5R70ZRH2TZ4KV
+    sha256: df://com.sandwichlabs.slaw/trust/TrustReading/sha256#01M8KX10G7APBQRYY8MDQ8ZJ40
+    hash: df://com.sandwichlabs.slaw/trust/TrustReading/hash#01M8KX10G7HWA30Z85AMEKBV0C
+    reported: df://com.sandwichlabs.slaw/trust/TrustReading/reported#01M8KX10G7M87YBJWRWVPVXCXX
+  rules:
+    R-010: df://com.sandwichlabs.slaw/trust/TrustReading/rule:R-010#01M8KX10G7MZDXNGG8ZMXV7GKX
+  refs:
+    REQ-010: df://com.sandwichlabs.slaw/requirements/REQ-010
+    REQ-011: df://com.sandwichlabs.slaw/requirements/REQ-011

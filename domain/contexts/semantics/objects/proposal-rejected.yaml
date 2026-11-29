@@ -1,0 +1,11 @@
+name: ProposalRejected
+kind: event
+fields:
+  - name: decidedAt
+    type: string
+    required: true
+    min_length: 1
+meta: # written by DomainForge; do not edit
+  uri: df://com.sandwichlabs.slaw/semantics/ProposalRejected#01M8KW6T4YEYYKX562Y0ET2KN7
+  fields:
+    decidedAt: df://com.sandwichlabs.slaw/semantics/ProposalRejected/decidedAt#01M8KW6T4YZ92SQFBQQEHRJ7YV

@@ -1,0 +1,5 @@
+name: ApprovalDeclined
+kind: event
+description: ApprovalQueue.Resolve(id, false).
+meta: # written by DomainForge; do not edit
+  uri: df://com.sandwichlabs.slaw/agent/ApprovalDeclined#01M8KYR5KS5GH2WRPBJXQRXFJS
