@@ -70,7 +70,7 @@
     {
       "path": "gen/eval/go/document.go",
       "target": "eval",
-      "sha256": "879b9efb4a56bac97c42b326b095c0c0ae0c11ad527f809f317e051839fc0084"
+      "sha256": "ca2c5f1733930e36510840958bb1d361d3838cca857f5d075b44b007202274db"
     },
     {
       "path": "gen/eval/go/eval.go",
@@ -105,7 +105,7 @@
     {
       "path": "gen/eval/go/object.go",
       "target": "eval",
-      "sha256": "4e94d6bbb315db967012491f5da687f12727fcfd0aca68f51590096c61336131"
+      "sha256": "3d392cdb4c91b9af824b14c3a4d78fa537b4135ed3a7f11aa650f9a77cbc0de3"
     },
     {
       "path": "gen/eval/go/payload.go",

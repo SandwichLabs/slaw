@@ -89,6 +89,10 @@ type docField struct {
 type docConstraint struct {
 	Kind string  `json:"kind"`
 	Expr docExpr `json:"expr"`
+	// Format and Message are a format constraint's (kind "format"): its
+	// format's name, and what an issue says.
+	Format  string `json:"format,omitempty"`
+	Message string `json:"message,omitempty"`
 }
 
 // docExpr is one lowered expression: its node, or why it is refused
@@ -223,6 +227,8 @@ type field struct {
 type constraint struct {
 	kind string
 	ex   *expression
+	// message is a format constraint's issue text; "" for any other.
+	message string
 }
 
 type rule struct {
@@ -369,6 +375,13 @@ func loadField(obj string, df *docField) (*field, error) {
 	for _, dc := range df.Constraints {
 		switch dc.Kind {
 		case "min", "max", "min_length", "max_length", "pattern":
+			if dc.Format != "" || dc.Message != "" {
+				return nil, fmt.Errorf("object %s field %s: a %s constraint with a format", obj, df.Name, dc.Kind)
+			}
+		case "format":
+			if dc.Format == "" || dc.Message == "" || len(dc.Format) > maxName || len(dc.Message) > maxIssueMessage {
+				return nil, fmt.Errorf("object %s field %s: a format constraint without a format or message, or past their size", obj, df.Name)
+			}
 		default:
 			return nil, fmt.Errorf("object %s field %s: constraint kind %q", obj, df.Name, clip(dc.Kind))
 		}
@@ -376,7 +389,7 @@ func loadField(obj string, df *docField) (*field, error) {
 		if err != nil {
 			return nil, fmt.Errorf("object %s field %s %s: %w", obj, df.Name, dc.Kind, err)
 		}
-		f.constraints = append(f.constraints, &constraint{kind: dc.Kind, ex: ex})
+		f.constraints = append(f.constraints, &constraint{kind: dc.Kind, ex: ex, message: dc.Message})
 	}
 	return f, nil
 }
