@@ -34,9 +34,9 @@ const (
 // FieldIssue is one way a state is not a valid instance.
 type FieldIssue struct {
 	Path string `json:"path"`
-	Kind string `json:"kind"` // required, null, type, scale, enum, min, max, min_length, max_length, pattern, constraint, constraint_error or unsupported
+	Kind string `json:"kind"` // required, null, type, scale, enum, min, max, min_length, max_length, pattern, format, constraint, constraint_error or unsupported
 	// Constraint names the constraint (min, max, min_length, max_length,
-	// pattern) of a constraint, constraint_error or unsupported issue.
+	// pattern, format) of a constraint, constraint_error or unsupported issue.
 	Constraint string `json:"constraint,omitempty"`
 	Message    string `json:"message"`
 }
@@ -413,6 +413,10 @@ func (ic *instanceCheck) constraints(f *field, x any, path string) {
 			ic.add(path, "unsupported", "%s: its %s constraint is not supported by this evaluator: %s", path, c.kind, c.ex.unsupported)
 			continue
 		}
+		if c.kind == "format" {
+			ic.format(f, c, x, path)
+			continue
+		}
 		// Bind of {f: x}: no self, so no limit check; f converted.
 		var v Value
 		cv, err := ic.e.coerce(f.typ, x, f.name, 0)
@@ -421,20 +425,51 @@ func (ic *instanceCheck) constraints(f *field, x any, path string) {
 		} else {
 			v = (&run{vars: map[string]Value{f.name: cv}}).evaluate(c.ex.node)
 		}
-		switch r := v.(type) {
-		case bool:
-			if !r {
-				ic.add(path, c.kind, "%s: it breaks its %s constraint", path, c.kind)
-			}
-		case *Error:
-			if r.Kind == KindUnsupported {
-				ic.add(path, "unsupported", "%s: its %s constraint is not supported by this evaluator: %s", path, c.kind, r.Message)
-			} else {
-				ic.add(path, "constraint_error", "%s: its %s constraint could not be evaluated, so it is neither held nor broken: %s", path, c.kind, r.Message)
-			}
-		default:
-			ic.add(path, "constraint_error", "%s: its %s constraint could not be evaluated", path, c.kind)
+		ic.verdict(c, v, path)
+	}
+}
+
+// format runs a format constraint on x, a converted value of f: on each
+// element of a list, at its own path.
+func (ic *instanceCheck) format(f *field, c *constraint, x any, path string) {
+	if xs, ok := x.([]any); ok {
+		for i, el := range xs {
+			ic.formatOne(f, c, el, fmt.Sprintf("%s[%d]", path, i))
 		}
+		return
+	}
+	ic.formatOne(f, c, x, path)
+}
+
+func (ic *instanceCheck) formatOne(f *field, c *constraint, x any, path string) {
+	s, ok := x.(string)
+	if !ok {
+		return
+	}
+	v := (&run{vars: map[string]Value{f.name: s}}).evaluate(c.ex.node)
+	if b, isBool := v.(bool); isBool && !b {
+		ic.add(path, "format", "%s: %s", path, c.message)
+		return
+	}
+	ic.verdict(c, v, path)
+}
+
+// verdict adds the issue v, a constraint's result, stands for: none when
+// it holds.
+func (ic *instanceCheck) verdict(c *constraint, v Value, path string) {
+	switch r := v.(type) {
+	case bool:
+		if !r {
+			ic.add(path, c.kind, "%s: it breaks its %s constraint", path, c.kind)
+		}
+	case *Error:
+		if r.Kind == KindUnsupported {
+			ic.add(path, "unsupported", "%s: its %s constraint is not supported by this evaluator: %s", path, c.kind, r.Message)
+		} else {
+			ic.add(path, "constraint_error", "%s: its %s constraint could not be evaluated, so it is neither held nor broken: %s", path, c.kind, r.Message)
+		}
+	default:
+		ic.add(path, "constraint_error", "%s: its %s constraint could not be evaluated", path, c.kind)
 	}
 }
 
@@ -481,7 +516,7 @@ func enumEqual(e, v Value) bool {
 // message's second argument (every such add passes path, kind).
 func constraintOf(kind string, args []any) string {
 	switch kind {
-	case "constraint", "constraint_error", "unsupported", "min", "max", "min_length", "max_length", "pattern":
+	case "constraint", "constraint_error", "unsupported", "min", "max", "min_length", "max_length", "pattern", "format":
 	default:
 		return ""
 	}
