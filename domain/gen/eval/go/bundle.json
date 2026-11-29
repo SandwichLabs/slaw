@@ -1,4 +1,4 @@
-{"format":1,"generator":"domainforge","domainforge":"tools-v1-28-gcf0d8be","model":"df://com.sandwichlabs.slaw","fingerprint":"sha256:1fb239c1fdf8fa3f91a511b5e547df8e258504cc641fb10bd74b56ce3cd117fe","objects":[
+{"format":1,"generator":"domainforge","model":"df://com.sandwichlabs.slaw","fingerprint":"sha256:1fb239c1fdf8fa3f91a511b5e547df8e258504cc641fb10bd74b56ce3cd117fe","objects":[
 {"name":"Agent.ApprovalCancelled","kind":"event","fields":[],"rules":[]},
 {"name":"Agent.ApprovalDeclined","kind":"event","fields":[],"rules":[]},
 {"name":"Agent.ApprovalGranted","kind":"event","fields":[],"rules":[]},

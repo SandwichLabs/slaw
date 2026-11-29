@@ -61,16 +61,16 @@ The model moves with the code.
 Lessons from writing this model:
 
 - Quote YAML values that YAML reads as something else (`null`, `~`, `yes`, `on`, a `ref:` with a
-  colon). An unquoted `null` in an enum is silently written as `""` (domainforge#127).
+  colon). An unquoted `null` in an enum was once silently written as `""`; since domainforge#127 the
+  project refuses to load and says to quote it.
 - DomainForge refuses YAML aliases of mappings, so write repeated transitions out.
 - A rule whose `&&` parts share no fields is better written as separate rules: one rule over many
   integers can pass the TLA checker's state cap (domainforge#128).
 - A choice the person makes is an interruption or an event of its own, not a failure path: a
   failure path is taken only when a step is blocked (a guard fails).
 - Rule IDs are global to the project (in use: `R-001`, `R-002`, `R-010`, `R-020`–`R-024`, `R-030`–`R-040`).
-- `gen/eval/go/bundle.go` is not gofmt-clean (its constant blocks are unaligned; domainforge#129).
-  CI is unaffected: golangci-lint skips generated files and CI runs no plain `gofmt -l`. Do not
-  format it by hand, since `gen run --check` would then report it as edited.
+- Never format or edit `gen/` by hand (`gen run --check` reports it as edited). The generated Go
+  is gofmt-clean since domainforge#129.
 
 ## What the checks prove
 
@@ -150,14 +150,10 @@ The readers also reported these, and they were not checked here:
 CI needs nothing new today. `go test ./...` runs the agreement tests against the committed
 `gen/eval/go`, and golangci-lint passes over the generated code with no exclusions.
 
-**The generated files carry the domainforge version.** `gen/eval/bundle.json` records the
-version that generated it (`task install` stamps it from `git describe`). A different domainforge
-build makes `gen run --check`, and so `task domain:check`, report `gen/` as stale even when the
-model is unchanged. After upgrading domainforge, run `task domain:gen` and commit `gen/` on its own,
-so the diff shows only the stamp plus any real change in output (domainforge#130). A CI job must produce exactly the version
-string recorded in the committed `gen/eval/bundle.json`. That string comes from ldflags, so a plain
-`go install …@tag` may stamp a different one than `task install` does: check `domainforge version`
-in the job against the bundle before trusting a stale result.
+**The generated files do not depend on which domainforge build wrote them** (since
+domainforge#130, 7ca140f): `gen run --check` gives the same result from any build of the same
+generator. After upgrading domainforge, run `task domain:gen` and commit any change to `gen/` on
+its own, so the diff shows only what the new generator writes differently.
 
 What CI cannot run yet is `task domain:check`, because DomainForge's repository is private and has
 no releases. Once it is public, add a job like this to `.github/workflows/ci.yml` (pin the

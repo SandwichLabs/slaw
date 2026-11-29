@@ -46,9 +46,11 @@ const (
 
 // document is bundle.json.
 type document struct {
-	Format      int         `json:"format"`
-	Generator   string      `json:"generator"`
-	Version     string      `json:"domainforge"`
+	Format    int    `json:"format"`
+	Generator string `json:"generator"`
+	// Stamp is the old bundles' "domainforge" key (the generator's build
+	// version): read and ignored, no longer written.
+	Stamp       string      `json:"domainforge,omitempty"`
 	Model       string      `json:"model"`
 	Fingerprint string      `json:"fingerprint"`
 	Imported    []string    `json:"imported,omitempty"`
@@ -696,9 +698,6 @@ func (e *Evaluator) Model() string { return e.doc.Model }
 
 // Fingerprint is the model's fingerprint when the bundle was generated.
 func (e *Evaluator) Fingerprint() string { return e.doc.Fingerprint }
-
-// Version is the DomainForge version that generated the bundle.
-func (e *Evaluator) Version() string { return e.doc.Version }
 
 // Objects lists the bundle's objects, in model order.
 func (e *Evaluator) Objects() []string {
