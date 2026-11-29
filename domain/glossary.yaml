@@ -1,0 +1,61 @@
+terms:
+  - name: Proposal
+    definition: A semantic definition (entity, metric, join or glossary term) that an agent or a person suggests, waiting in the machine-local inbox for a person to accept or reject it.
+    sources:
+      - ref: 'docs/reference/semantics.md § Proposals: an agent suggests, you decide'
+  - name: Shown rev
+    definition: The token over the target's revision and the proposal file's revision that pins an accept to the version the person was shown.
+    sources:
+      - path: internal/semantics/proposals/accept.go
+        symbol: shownToken
+  - name: Stale
+    definition: A proposal whose target file was created, changed or deleted since the proposal was made against replaces_rev.
+    sources:
+      - path: internal/semantics/proposals/accept.go
+        symbol: Preview.markStale
+  - name: TrustDecision
+    definition: A person's allow or deny of content someone else wrote (a workspace .env, a script view, an HTML page), kept per person in the config directory, never in the workspace or a bundle.
+    sources:
+      - path: internal/trustfile/trustfile.go
+        symbol: Decisions
+  - name: Changed
+    definition: The reported state of content allowed with one hash whose current hash is another; the allow no longer applies.
+    sources:
+      - path: internal/trustfile/trustfile.go
+        symbol: StateChanged
+  - name: Watch
+    definition: A standing question in watches/<name>.yaml (one saved query or one metric) with exactly one condition, checked on demand by a person.
+    sources:
+      - ref: docs/reference/watches.md
+  - name: WatchCheck
+    definition: One check of one watch, ending ok, alert or error, appended to the machine-local history without its rows.
+    sources:
+      - path: internal/workspace/watches_run.go
+        symbol: WatchResult
+  - name: Tier
+    definition: 'The agent''s sandbox: read-only, read-write or full. A committed slaw.yaml sets a ceiling; each person picks up to it; an unknown value is read-only.'
+    sources:
+      - path: internal/sandbox/sandbox.go
+        symbol: Mode
+      - ref: docs/reference/agent-policy.md
+  - name: Approval
+    definition: One write waiting for the person's OK in Studio; it ends approved, declined, expired (5 minutes) or cancelled.
+    sources:
+      - path: internal/agents/approval.go
+        symbol: ApprovalQueue
+  - name: Receipt
+    definition: A machine-local record that a read ran and what it touched, never its rows; minted only for a single SELECT or EXPLAIN.
+    sources:
+      - ref: docs/reference/receipts.md
+meta: # written by DomainForge; do not edit
+  terms:
+    Proposal: df://com.sandwichlabs.slaw/glossary/Proposal#01M8KW6T4YQBGPY94X7DX0W4KX
+    Shown rev: df://com.sandwichlabs.slaw/glossary/Shown%20rev#01M8KW6T4YQD1VGPN5F7BPPQ3K
+    Stale: df://com.sandwichlabs.slaw/glossary/Stale#01M8KW6T4YD2GG9SA4PZE2RJ36
+    TrustDecision: df://com.sandwichlabs.slaw/glossary/TrustDecision#01M8KX10G7M69A2DJNPNS5SPQZ
+    Changed: df://com.sandwichlabs.slaw/glossary/Changed#01M8KX10G7XWK8VDA560DS30HK
+    Watch: df://com.sandwichlabs.slaw/glossary/Watch#01M8KXDCDJSMPQRV4TCHGZABZE
+    WatchCheck: df://com.sandwichlabs.slaw/glossary/WatchCheck#01M8KXDCDJFVJ7M5NYPMK76MBR
+    Tier: df://com.sandwichlabs.slaw/glossary/Tier#01M8KXKZ30ZYFQ657Y2D6HR5HE
+    Approval: df://com.sandwichlabs.slaw/glossary/Approval#01M8KXKZ30X7QD0DPAS7C730QR
+    Receipt: df://com.sandwichlabs.slaw/glossary/Receipt#01M8KXKZ301H5EFNYKTNS0CYAJ

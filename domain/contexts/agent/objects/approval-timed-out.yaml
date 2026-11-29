@@ -1,0 +1,4 @@
+name: ApprovalTimedOut
+kind: event
+meta: # written by DomainForge; do not edit
+  uri: df://com.sandwichlabs.slaw/agent/ApprovalTimedOut#01M8KXKZ30B896KRP5EF86N3VJ

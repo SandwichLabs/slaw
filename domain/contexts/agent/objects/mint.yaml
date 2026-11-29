@@ -1,0 +1,37 @@
+name: Mint
+kind: value_object
+description: Whether a finished run mints a receipt.
+sources:
+  - path: internal/receipts/run.go
+    symbol: Facts.Mintable
+fields:
+  - name: executed
+    type: boolean
+    required: true
+    description: The executed text is known.
+  - name: stmt
+    type: string
+    required: true
+    enum: [select, explain, other, unknown]
+  - name: mintable
+    type: boolean
+    required: true
+rules:
+  - id: R-037
+    expression: mintable == (executed && stmt in ['select', 'explain'])
+    message: Only a single SELECT or EXPLAIN that ran mints a receipt.
+    tests:
+      - name: a select
+        expect: pass
+        payload: {executed: true, mintable: true, stmt: select}
+      - name: a write
+        expect: pass
+        payload: {executed: true, mintable: false, stmt: other}
+meta: # written by DomainForge; do not edit
+  uri: df://com.sandwichlabs.slaw/agent/Mint#01M8KXKZ30GK961XZ9SEFYW89J
+  fields:
+    executed: df://com.sandwichlabs.slaw/agent/Mint/executed#01M8KXKZ30C1YWJT6ZFKHN4F67
+    stmt: df://com.sandwichlabs.slaw/agent/Mint/stmt#01M8KXKZ30G2H1F444E7ETC0QC
+    mintable: df://com.sandwichlabs.slaw/agent/Mint/mintable#01M8KXKZ309F1A616A6S2ZYZCQ
+  rules:
+    R-037: df://com.sandwichlabs.slaw/agent/Mint/rule:R-037#01M8KXKZ30DZSM6HVX763GXHF1

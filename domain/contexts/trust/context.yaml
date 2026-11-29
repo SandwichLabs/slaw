@@ -1,0 +1,7 @@
+name: Trust
+description: A person's decisions about content someone else wrote, keyed by path (allow also by hash), in dotenv.json and views.json.
+sources:
+  - path: internal/trustfile/trustfile.go
+    symbol: trustfile
+meta: # written by DomainForge; do not edit
+  uri: df://com.sandwichlabs.slaw/trust#01M8KX10G7SZB7CH5Z508C0N3V

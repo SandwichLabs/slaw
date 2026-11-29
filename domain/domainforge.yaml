@@ -1,0 +1,22 @@
+project:
+  name: Slaw
+  namespace: com.sandwichlabs.slaw
+  schemaorg_version: "30.1"
+meta: # written by DomainForge; do not edit
+  uri: df://com.sandwichlabs.slaw#01M8KW5F3A15MPY901MRKRT3QC
+sources:
+  base: ..
+gen:
+  openapi:
+    enabled: false
+  jsonschema:
+    enabled: false
+  tla:
+    enabled: true
+  eval:
+    enabled: true
+    settings:
+      languages: go
+      strict: true
+  docs:
+    enabled: true

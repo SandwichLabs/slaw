@@ -1,0 +1,5 @@
+name: ApprovalGranted
+kind: event
+description: 'ApprovalQueue.Resolve(id, true): the person''s OK.'
+meta: # written by DomainForge; do not edit
+  uri: df://com.sandwichlabs.slaw/agent/ApprovalGranted#01M8KYR5KSS7FBQNK4GANXBE5Z

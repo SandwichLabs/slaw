@@ -124,6 +124,10 @@ jobs:
         run: go vet ./...
 
       # xvfb-run gives TestStudio_Gui* a display; without one they panic.
+      # This also runs the DomainForge agreement tests (domain/verify, internal/agents
+      # domain_agrees_test.go) against the committed domain/gen/eval/go; they need no
+      # domainforge binary. The model's own gate (task domain:check) needs one and is not
+      # in CI yet: see domain/README.md, "CI", for the job to add once domainforge is public.
       - name: go test
         run: xvfb-run -a go test -count=1 ./...
 

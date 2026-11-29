@@ -1,0 +1,43 @@
+name: AgentWrite
+description: An agent write that passed the tier and the connection gates waits for the person in Studio (Ask before changes on, or a connection that is not a local file). Only an approval runs it; a decline, the deadline or a cancel ends it with nothing changed.
+requirements: [REQ-031]
+sources:
+  - path: internal/agents/handler.go
+    symbol: Handler.awaitApproval
+  - ref: docs/reference/agent-policy.md
+instances:
+  - name: approval
+    aggregate: Approval
+steps:
+  - command: AwaitApproval
+    actor: Person
+    instance: approval
+    event: ApprovalGranted
+    policy: The write runs only when the person approves; Studio then re-checks the tier and the connection before it runs.
+    sources:
+      - path: internal/agents/approval.go
+        symbol: ApprovalQueue.Wait
+interruptions:
+  - when: The person declines
+    event: ApprovalDeclined
+    instances: [approval]
+    compensation: '"The user declined this change"; nothing was changed'
+  - when: No answer in time
+    event: ApprovalTimedOut
+    instances: [approval]
+    compensation: '"No answer in time, so nothing was changed."'
+  - when: The turn is stopped or the workspace closes
+    event: ApprovalCancelled
+    instances: [approval]
+    compensation: '"Stopped before this change ran"; nothing was changed'
+meta: # written by DomainForge; do not edit
+  uri: df://com.sandwichlabs.slaw/agent/flow:AgentWrite#01M8KYR5KSNT4TN2E5M0AJAG25
+  steps:
+    AwaitApproval: df://com.sandwichlabs.slaw/agent/flow:AgentWrite/AwaitApproval#01M8KYR5KSJ9F0AY8CVZ2TJ715
+  refs:
+    ApprovalGranted: df://com.sandwichlabs.slaw/agent/ApprovalGranted#01M8KYR5KSS7FBQNK4GANXBE5Z
+    Approval: df://com.sandwichlabs.slaw/agent/Approval#01M8KXKZ308SWZKG6VXRV8YJY7
+    ApprovalDeclined: df://com.sandwichlabs.slaw/agent/ApprovalDeclined#01M8KYR5KS5GH2WRPBJXQRXFJS
+    ApprovalTimedOut: df://com.sandwichlabs.slaw/agent/ApprovalTimedOut#01M8KXKZ30B896KRP5EF86N3VJ
+    ApprovalCancelled: df://com.sandwichlabs.slaw/agent/ApprovalCancelled#01M8KXKZ30GAWP6BFP2K75CZ84
+    REQ-031: df://com.sandwichlabs.slaw/requirements/REQ-031

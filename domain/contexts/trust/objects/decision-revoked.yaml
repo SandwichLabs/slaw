@@ -1,0 +1,4 @@
+name: DecisionRevoked
+kind: event
+meta: # written by DomainForge; do not edit
+  uri: df://com.sandwichlabs.slaw/trust/DecisionRevoked#01M8KX10G7W9GRBB1AJ2AHEWDM

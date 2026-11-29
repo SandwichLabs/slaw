@@ -1,0 +1,40 @@
+name: ProposalAccepted
+kind: event
+description: A person accepts an open proposal, with what Show read at that moment.
+fields:
+  - name: shownRev
+    type: string
+    required: true
+    description: The shown_rev the person sends (AcceptOptions.ShownRev).
+  - name: currentPin
+    type: string
+    required: true
+    description: The shown rev Show computes now (Preview.ShownRev).
+  - name: targetExists
+    type: boolean
+    required: true
+  - name: targetRev
+    type: string
+    required: true
+    description: The target's current revision; empty when it does not exist.
+  - name: targetReadsAsProposed
+    type: boolean
+    required: true
+    description: The target's text equals the proposed text.
+  - name: overwrite
+    type: boolean
+    required: true
+  - name: decidedAt
+    type: string
+    required: true
+    min_length: 1
+meta: # written by DomainForge; do not edit
+  uri: df://com.sandwichlabs.slaw/semantics/ProposalAccepted#01M8KW6T4YWP323FM8XY0WWFKX
+  fields:
+    shownRev: df://com.sandwichlabs.slaw/semantics/ProposalAccepted/shownRev#01M8KW6T4Y0S2TSJTDZVQD7AXW
+    currentPin: df://com.sandwichlabs.slaw/semantics/ProposalAccepted/currentPin#01M8KW6T4YEP3A7WY2HQQXWDSC
+    targetExists: df://com.sandwichlabs.slaw/semantics/ProposalAccepted/targetExists#01M8KW6T4Y7KXHQSDBVH3QDDCG
+    targetRev: df://com.sandwichlabs.slaw/semantics/ProposalAccepted/targetRev#01M8KW6T4YWB889A55BVG04BG5
+    targetReadsAsProposed: df://com.sandwichlabs.slaw/semantics/ProposalAccepted/targetReadsAsProposed#01M8KW6T4YT1ZS43MJZHTPJBK1
+    overwrite: df://com.sandwichlabs.slaw/semantics/ProposalAccepted/overwrite#01M8KW6T4Y45ECKWYZYPFZ8GQ1
+    decidedAt: df://com.sandwichlabs.slaw/semantics/ProposalAccepted/decidedAt#01M8KW6T4YAHDDB0PPEJ3XE3KQ

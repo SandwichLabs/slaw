@@ -1,0 +1,31 @@
+name: DecideProposal
+description: A person reviews an open proposal (Show) and accepts it, or it is refused and stays open.
+requirements: [REQ-002, REQ-003]
+sources:
+  - ref: docs/reference/semantics.md § Accepting
+instances:
+  - name: proposal
+    aggregate: Proposal
+steps:
+  - command: AcceptProposal
+    actor: Person
+    instance: proposal
+    event: ProposalAccepted
+    policy: Accept writes Preview.ProposedText compare-and-write against the target's current revision, then marks the proposal accepted.
+    sources:
+      - path: internal/semantics/proposals/accept.go
+        symbol: Accept
+    failures:
+      - when: The target changed, was created or was deleted since the proposal, and overwrite is off
+        compensation: Nothing is written; StaleError; the proposal stays open
+      - when: The pin is empty or no longer matches
+        compensation: Nothing is written or marked; ChangedAgainError; the proposal stays open
+meta: # written by DomainForge; do not edit
+  uri: df://com.sandwichlabs.slaw/semantics/flow:DecideProposal#01M8KW6T4Y6TP8748NMDJ6KDZN
+  steps:
+    AcceptProposal: df://com.sandwichlabs.slaw/semantics/flow:DecideProposal/AcceptProposal#01M8KW6T4YE0RY20HNAKC77RJR
+  refs:
+    ProposalAccepted: df://com.sandwichlabs.slaw/semantics/ProposalAccepted#01M8KW6T4YWP323FM8XY0WWFKX
+    Proposal: df://com.sandwichlabs.slaw/semantics/Proposal#01M8KW6T4YB8R7TKVZFS9WKSBT
+    REQ-002: df://com.sandwichlabs.slaw/requirements/REQ-002
+    REQ-003: df://com.sandwichlabs.slaw/requirements/REQ-003

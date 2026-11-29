@@ -1,0 +1,84 @@
+name: RetentionPolicy
+kind: value_object
+description: A person's receipt retention as given and as Clamp returns it (ages in hours, sizes in bytes).
+requirements: [REQ-033]
+sources:
+  - path: internal/receipts/policy.go
+    symbol: Policy.Clamp
+fields:
+  - name: maxAgeHours
+    type: integer
+    required: true
+  - name: maxCount
+    type: integer
+    required: true
+  - name: maxBytes
+    type: integer
+    required: true
+  - name: outAgeHours
+    type: integer
+    required: true
+  - name: outCount
+    type: integer
+    required: true
+  - name: outBytes
+    type: integer
+    required: true
+rules:
+  - id: R-035
+    expression: 'outAgeHours == (maxAgeHours <= 0 ? 720 : maxAgeHours < 24 ? 24 : maxAgeHours > 8760 ? 8760 : maxAgeHours)'
+    message: An unset age takes 30 days; any age is kept between 1 and 365 days.
+    requirements: [REQ-033]
+    tests:
+      - name: unset
+        expect: pass
+        payload: {maxAgeHours: 0, outAgeHours: 720}
+      - name: past the ceiling
+        expect: pass
+        payload: {maxAgeHours: 10000, outAgeHours: 8760}
+      - name: under the floor
+        expect: pass
+        payload: {maxAgeHours: 1, outAgeHours: 24}
+  - id: R-039
+    expression: 'outCount == (maxCount <= 0 ? 20000 : maxCount < 100 ? 100 : maxCount > 200000 ? 200000 : maxCount)'
+    message: An unset count takes 20,000; any count is kept between 100 and 200,000.
+    requirements: [REQ-033]
+    tests:
+      - name: unset
+        expect: pass
+        payload: {maxCount: -1, outCount: 20000}
+      - name: past the ceiling
+        expect: pass
+        payload: {maxCount: 999999, outCount: 200000}
+      - name: under the floor
+        expect: pass
+        payload: {maxCount: 5, outCount: 100}
+  - id: R-040
+    expression: 'outBytes == (maxBytes <= 0 ? 67108864 : maxBytes < 1048576 ? 1048576 : maxBytes > 1073741824 ? 1073741824 : maxBytes)'
+    message: An unset size takes 64 MiB; any size is kept between 1 MiB and 1 GiB.
+    requirements: [REQ-033]
+    tests:
+      - name: unset
+        expect: pass
+        payload: {maxBytes: 0, outBytes: 67108864}
+      - name: past the ceiling
+        expect: pass
+        payload: {maxBytes: 9999999999, outBytes: 1073741824}
+      - name: under the floor
+        expect: pass
+        payload: {maxBytes: 10, outBytes: 1048576}
+meta: # written by DomainForge; do not edit
+  uri: df://com.sandwichlabs.slaw/agent/RetentionPolicy#01M8KXKZ30CW47C3JHTRTFJ3HQ
+  fields:
+    maxAgeHours: df://com.sandwichlabs.slaw/agent/RetentionPolicy/maxAgeHours#01M8KXKZ303HFN8DZXF9VH5BW4
+    maxCount: df://com.sandwichlabs.slaw/agent/RetentionPolicy/maxCount#01M8KXKZ30X2GTYNY38R1QGE4N
+    maxBytes: df://com.sandwichlabs.slaw/agent/RetentionPolicy/maxBytes#01M8KXKZ30M4ZSZQG93RP08J2N
+    outAgeHours: df://com.sandwichlabs.slaw/agent/RetentionPolicy/outAgeHours#01M8KXKZ30CYAX76GYAX4XCJFN
+    outCount: df://com.sandwichlabs.slaw/agent/RetentionPolicy/outCount#01M8KXKZ30VA8E47B433H4A3Q4
+    outBytes: df://com.sandwichlabs.slaw/agent/RetentionPolicy/outBytes#01M8KXKZ30R126PDZMHP4B01N5
+  rules:
+    R-035: df://com.sandwichlabs.slaw/agent/RetentionPolicy/rule:R-035#01M8KXKZ30KB9BDZHKA0XP109E
+    R-039: df://com.sandwichlabs.slaw/agent/RetentionPolicy/rule:R-039#01M8KXVEGH9DRP9TYD00R4ZCSF
+    R-040: df://com.sandwichlabs.slaw/agent/RetentionPolicy/rule:R-040#01M8KXVEGHME6SQWFS5235F4TS
+  refs:
+    REQ-033: df://com.sandwichlabs.slaw/requirements/REQ-033

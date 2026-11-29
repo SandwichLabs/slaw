@@ -1,0 +1,108 @@
+name: WatchCheck
+kind: value_object
+description: One check's input as the runner returned it and the outcome the check reported.
+requirements: [REQ-021, REQ-022]
+sources:
+  - path: internal/workspace/watches_run.go
+    symbol: checkWatch
+fields:
+  - name: rows
+    type: string
+    enum: [any, none]
+  - name: above
+    type: decimal
+  - name: below
+    type: decimal
+  - name: low
+    type: decimal
+  - name: high
+    type: decimal
+  - name: rowCount
+    type: integer
+    required: true
+    description: Rows the runner returned.
+    min: 0
+  - name: valueState
+    type: string
+    required: true
+    description: 'The one value of a threshold check: number, NULL, not a finite number, no single column to read (none named value among several), or not_read for a rows check.'
+    enum: [number, is_null, not_number, no_value_column, not_read]
+  - name: value
+    type: decimal
+    description: The value when it is a number.
+  - name: status
+    type: string
+    required: true
+    enum: [ok, alert, error]
+rules:
+  - id: R-023
+    expression: 'status == (has(self.rows) ? ((rows == ''any'') == (rowCount > 0) ? ''alert'' : ''ok'') : (rowCount != 1 || valueState != ''number'') ? ''error'' : has(self.above) ? (value > above ? ''alert'' : ''ok'') : has(self.below) ? (value < below ? ''alert'' : ''ok'') : ((value < low || value > high) ? ''alert'' : ''ok''))'
+    message: 'rows: any alerts on rows, none on no rows; a threshold needs one numeric value and alerts strictly past its line.'
+    requirements: [REQ-021, REQ-022]
+    sources:
+      - path: internal/workspace/watches_run.go
+        symbol: evalRows
+      - path: internal/workspace/watches_run.go
+        symbol: thresholdValue
+      - path: internal/workspace/watches_run.go
+        symbol: crossed
+    tests:
+      - name: rows any with rows
+        expect: pass
+        payload: {rowCount: 3, rows: any, status: alert, valueState: not_read}
+      - name: rows none with none
+        expect: pass
+        payload: {rowCount: 0, rows: none, status: alert, valueState: not_read}
+      - name: on the line is ok
+        expect: pass
+        payload:
+          above: 1000
+          rowCount: 1
+          status: ok
+          value: 1000
+          valueState: number
+      - name: on the line is no alert
+        expect: fail
+        payload:
+          above: 1000
+          rowCount: 1
+          status: alert
+          value: 1000
+          valueState: number
+      - name: a null is an error
+        expect: pass
+        payload: {below: 0, rowCount: 1, status: error, valueState: is_null}
+      - name: two rows is an error
+        expect: pass
+        payload:
+          above: 1
+          rowCount: 2
+          status: error
+          value: 5
+          valueState: number
+      - name: outside at an end
+        expect: pass
+        payload:
+          high: 90
+          low: 10
+          rowCount: 1
+          status: ok
+          value: 10
+          valueState: number
+meta: # written by DomainForge; do not edit
+  uri: df://com.sandwichlabs.slaw/watches/WatchCheck#01M8KXDCDJYSPW5GBZK62AY2GS
+  fields:
+    rows: df://com.sandwichlabs.slaw/watches/WatchCheck/rows#01M8KXDCDJJDA9K3PK774VWQT2
+    above: df://com.sandwichlabs.slaw/watches/WatchCheck/above#01M8KXDCDJEP2QFTF1K2WZF6C4
+    below: df://com.sandwichlabs.slaw/watches/WatchCheck/below#01M8KXDCDJ6H2158M928X0Y645
+    low: df://com.sandwichlabs.slaw/watches/WatchCheck/low#01M8KXDCDJTZEATJCT15YZ8Q4H
+    high: df://com.sandwichlabs.slaw/watches/WatchCheck/high#01M8KXDCDJJHWGZCX08E62TS9Q
+    rowCount: df://com.sandwichlabs.slaw/watches/WatchCheck/rowCount#01M8KXDCDJSKDH4S2WFRRQAKAN
+    valueState: df://com.sandwichlabs.slaw/watches/WatchCheck/valueState#01M8KXDCDJTSKMXVJTWGK03BD0
+    value: df://com.sandwichlabs.slaw/watches/WatchCheck/value#01M8KXDCDJARKSBDW785QFF1Y5
+    status: df://com.sandwichlabs.slaw/watches/WatchCheck/status#01M8KXDCDJWJP9N0CFR36PCC8Q
+  rules:
+    R-023: df://com.sandwichlabs.slaw/watches/WatchCheck/rule:R-023#01M8KXDCDJYMT18AX6CVKFJ28H
+  refs:
+    REQ-021: df://com.sandwichlabs.slaw/requirements/REQ-021
+    REQ-022: df://com.sandwichlabs.slaw/requirements/REQ-022

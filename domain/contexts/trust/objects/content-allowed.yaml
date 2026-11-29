@@ -1,0 +1,16 @@
+name: ContentAllowed
+kind: event
+fields:
+  - name: hash
+    type: string
+    required: true
+    description: The content's hash as read when the allow runs; empty when there is no usable content.
+  - name: shown
+    type: string
+    required: true
+    description: The hash the person was shown (views); ignored for a .env.
+meta: # written by DomainForge; do not edit
+  uri: df://com.sandwichlabs.slaw/trust/ContentAllowed#01M8KX10G7PZ3M801RVD2SMDEN
+  fields:
+    hash: df://com.sandwichlabs.slaw/trust/ContentAllowed/hash#01M8KX10G7ZVY42YMYKRF6PVGA
+    shown: df://com.sandwichlabs.slaw/trust/ContentAllowed/shown#01M8KX10G7HTH6HGSEYK2EWPGS

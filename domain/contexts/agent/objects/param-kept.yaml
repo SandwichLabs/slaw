@@ -1,0 +1,77 @@
+name: ParamKept
+kind: value_object
+description: One parameter value of a receipt as given and as ApplyParams keeps it.
+sources:
+  - path: internal/receipts/policy.go
+    symbol: Policy.ApplyParams
+fields:
+  - name: keepParams
+    type: boolean
+    required: true
+  - name: inWithheld
+    type: boolean
+    required: true
+  - name: inTruncated
+    type: boolean
+    required: true
+  - name: valueBytes
+    type: integer
+    required: true
+    min: 0
+  - name: outBytes
+    type: integer
+    required: true
+    min: 0
+  - name: outTruncated
+    type: boolean
+    required: true
+  - name: outWithheld
+    type: boolean
+    required: true
+rules:
+  - id: R-036
+    expression: '!keepParams ? (outBytes == 0 && !outTruncated && !outWithheld) : inWithheld ? (outWithheld && outBytes == 0 && !outTruncated) : !outWithheld && (valueBytes <= 256 ? (outBytes == valueBytes && outTruncated == inTruncated) : (outBytes <= 256 && outBytes >= 253 && outTruncated))'
+    message: With params off a value is dropped; a withheld value stays withheld; else a value is cut to at most 256 bytes on a character boundary and marked truncated.
+    tests:
+      - name: off drops
+        expect: pass
+        payload:
+          inTruncated: false
+          inWithheld: false
+          keepParams: false
+          outBytes: 0
+          outTruncated: false
+          outWithheld: false
+          valueBytes: 10
+      - name: long cut
+        expect: pass
+        payload:
+          inTruncated: false
+          inWithheld: false
+          keepParams: true
+          outBytes: 256
+          outTruncated: true
+          outWithheld: false
+          valueBytes: 300
+      - name: long kept whole
+        expect: fail
+        payload:
+          inTruncated: false
+          inWithheld: false
+          keepParams: true
+          outBytes: 300
+          outTruncated: false
+          outWithheld: false
+          valueBytes: 300
+meta: # written by DomainForge; do not edit
+  uri: df://com.sandwichlabs.slaw/agent/ParamKept#01M8KXKZ30FDMEK7HHSTT7KN89
+  fields:
+    keepParams: df://com.sandwichlabs.slaw/agent/ParamKept/keepParams#01M8KXKZ304WX57X3RRKST7RNM
+    inWithheld: df://com.sandwichlabs.slaw/agent/ParamKept/inWithheld#01M8KXKZ30G4NXA195QTT8HXW1
+    inTruncated: df://com.sandwichlabs.slaw/agent/ParamKept/inTruncated#01M8KXKZ30PH7BE25FKN7PFZVF
+    valueBytes: df://com.sandwichlabs.slaw/agent/ParamKept/valueBytes#01M8KXKZ30Y72C1B9VYRPTK4H6
+    outBytes: df://com.sandwichlabs.slaw/agent/ParamKept/outBytes#01M8KXKZ309R74ZX9KCBARX0SP
+    outTruncated: df://com.sandwichlabs.slaw/agent/ParamKept/outTruncated#01M8KXKZ30X5VCP6HM3WNM3BTM
+    outWithheld: df://com.sandwichlabs.slaw/agent/ParamKept/outWithheld#01M8KXKZ30FFKE2P2RPV7PREPW
+  rules:
+    R-036: df://com.sandwichlabs.slaw/agent/ParamKept/rule:R-036#01M8KXKZ30YDWYV55497TKTPE0

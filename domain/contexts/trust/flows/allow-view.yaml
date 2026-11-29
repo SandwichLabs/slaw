@@ -1,0 +1,32 @@
+name: AllowView
+description: A person reads a script view or HTML page (slaw artifact view status, or Studio's prompt) and allows the hash they were shown; the store re-reads the view under its lock and refuses if it changed.
+requirements: [REQ-012]
+sources:
+  - path: internal/workspace/artifact_view.go
+    symbol: workspace.AllowArtifactViewCtx
+  - path: cmd/artifact_view.go
+    symbol: confirmViewAllow
+instances:
+  - name: decision
+    aggregate: TrustDecision
+    with: {sha256: "", subject: view}
+steps:
+  - command: AllowShownView
+    actor: Person
+    instance: decision
+    event: ContentAllowed
+    policy: Allow records the shown hash only when the view's current hash equals it.
+    sources:
+      - path: internal/trustfile/trustfile.go
+        symbol: Decisions.AllowIfNote
+    failures:
+      - when: The view changed since it was shown, or there is no usable view
+        compensation: ErrViewChanged (or ErrNoScriptView); nothing is saved and the decision stays as it was
+meta: # written by DomainForge; do not edit
+  uri: df://com.sandwichlabs.slaw/trust/flow:AllowView#01M8KYQ61Z8EEMR8NWXDSCP9AS
+  steps:
+    AllowShownView: df://com.sandwichlabs.slaw/trust/flow:AllowView/AllowShownView#01M8KYQ61ZDM0EV8YZVN6EF9BW
+  refs:
+    ContentAllowed: df://com.sandwichlabs.slaw/trust/ContentAllowed#01M8KX10G7PZ3M801RVD2SMDEN
+    TrustDecision: df://com.sandwichlabs.slaw/trust/TrustDecision#01M8KX10G7K50ER4V3VRSHCC9P
+    REQ-012: df://com.sandwichlabs.slaw/requirements/REQ-012

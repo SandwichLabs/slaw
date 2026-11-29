@@ -1,0 +1,185 @@
+name: Proposal
+kind: aggregate
+description: One suggested definition, a file in .slaw-local/proposals/<id>.yaml.
+requirements: [REQ-001, REQ-002, REQ-003, REQ-004]
+sources:
+  - path: internal/semantics/proposals/model.go
+    symbol: Proposal
+fields:
+  - name: id
+    type: string
+    identity: true
+    pattern: ^[0-9]{8}T[0-9]{6}Z-(entity|metric|join|glossary)-[a-z_][a-z0-9_]{0,62}-[0-9a-f]{4}$
+    sources:
+      - path: internal/semantics/proposals/model.go
+        symbol: idRE
+  - name: version
+    type: integer
+    required: true
+    min: 1
+    max: 1
+    sources:
+      - path: internal/semantics/proposals/model.go
+        symbol: Version
+  - name: kind
+    type: string
+    required: true
+    enum: [entity, metric, join, glossary]
+    sources:
+      - path: internal/semantics/proposals/model.go
+        symbol: Kinds
+  - name: name
+    type: string
+    required: true
+    pattern: ^[a-z_][a-z0-9_]{0,62}$
+    sources:
+      - path: internal/connname/connname.go
+        symbol: Valid
+  - name: status
+    type: string
+    required: true
+    enum: [open, accepted, rejected]
+    sources:
+      - path: internal/semantics/proposals/model.go
+        symbol: StatusOpen
+  - name: proposed_at
+    type: string
+    required: true
+  - name: proposed_by
+    type: string
+    required: true
+    enum: [agent, person]
+    sources:
+      - path: internal/semantics/proposals/model.go
+        symbol: ByAgent
+  - name: rationale
+    type: string
+    required: true
+    description: Required means not blank (strings.TrimSpace); the first model said min_length 1 and let "   " through, which the agreement test caught.
+    min_length: 1
+    max_length: 2000
+    pattern: \S
+    sources:
+      - path: internal/semantics/proposals/model.go
+        symbol: MaxRationale
+      - path: internal/semantics/proposals/model.go
+        symbol: checkText
+  - name: replaces_rev
+    type: string
+    required: true
+    description: The revision of the file this replaces when it was proposed; empty for a new file.
+    max_length: 128
+  - name: decided_at
+    type: string
+    required: true
+    description: RFC 3339 time of the decision; empty while open.
+machines:
+  - name: lifecycle
+    field: status
+    description: A proposal waits open until a person accepts or rejects it, once.
+    sources:
+      - path: internal/semantics/proposals/model.go
+        symbol: checkStatus
+    states:
+      - name: Open
+        initial: true
+      - name: Accepted
+        terminal: true
+      - name: Rejected
+        terminal: true
+    transitions:
+      - from: Open
+        to: Accepted
+        event: ProposalAccepted
+        command: accept
+        guard: event.shownRev != '' && event.shownRev == event.currentPin && ((event.targetExists && event.targetReadsAsProposed) || !((event.targetExists && replaces_rev == '') || (event.targetExists && event.targetRev != replaces_rev) || (!event.targetExists && replaces_rev != '')) || event.overwrite)
+        effects:
+          decided_at: event.decidedAt
+        description: The pin must be given and match; then a target that already reads as proposed is only marked, else a stale target needs overwrite.
+        sources:
+          - path: internal/semantics/proposals/accept.go
+            symbol: Accept
+          - path: internal/semantics/proposals/accept.go
+            symbol: Preview.markStale
+            note: the three stale cases for an entity, metric or join
+      - from: Open
+        to: Rejected
+        event: ProposalRejected
+        command: reject
+        effects:
+          decided_at: event.decidedAt
+        sources:
+          - path: internal/semantics/proposals/accept.go
+            symbol: Reject
+          - path: internal/semantics/proposals/store.go
+            symbol: core.Decide
+rules:
+  - id: R-001
+    expression: 'status == ''open'' ? decided_at == '''' : decided_at != '''''
+    message: An open proposal has no decided_at; a decided one has one.
+    requirements: [REQ-004]
+    sources:
+      - path: internal/semantics/proposals/model.go
+        symbol: checkStatus
+    tests:
+      - name: open and undecided
+        expect: pass
+        payload: {decided_at: "", status: open}
+      - name: open with a decision time
+        expect: fail
+        payload: {decided_at: "2026-11-01T00:00:00Z", status: open}
+      - name: accepted with a time
+        expect: pass
+        payload: {decided_at: "2026-11-01T00:00:00Z", status: accepted}
+      - name: rejected without a time
+        expect: fail
+        payload: {decided_at: "", status: rejected}
+  - id: R-002
+    expression: id.contains('-' + kind + '-' + name + '-')
+    message: The name and kind match the id.
+    sources:
+      - path: internal/semantics/proposals/model.go
+        symbol: Validate
+    tests:
+      - name: matching
+        expect: pass
+        payload: {id: 20261029T153012Z-metric-net_revenue-7f3a, kind: metric, name: net_revenue}
+      - name: other name
+        expect: fail
+        payload: {id: 20261029T153012Z-metric-net_revenue-7f3a, kind: metric, name: revenue}
+      - name: other kind
+        expect: fail
+        payload: {id: 20261029T153012Z-metric-net_revenue-7f3a, kind: entity, name: net_revenue}
+meta: # written by DomainForge; do not edit
+  uri: df://com.sandwichlabs.slaw/semantics/Proposal#01M8KW6T4YB8R7TKVZFS9WKSBT
+  fields:
+    id: df://com.sandwichlabs.slaw/semantics/Proposal/id#01M8KW6T4YQB9AXGA1E0CV2084
+    version: df://com.sandwichlabs.slaw/semantics/Proposal/version#01M8KW6T4YKA6GXDTSZMT2Q1D2
+    kind: df://com.sandwichlabs.slaw/semantics/Proposal/kind#01M8KW6T4YX979RTF8RXXWTHP8
+    name: df://com.sandwichlabs.slaw/semantics/Proposal/name#01M8KW6T4YMXEQMQ70ZVH5N14C
+    status: df://com.sandwichlabs.slaw/semantics/Proposal/status#01M8KW6T4Y8145VJNCHBFFCAEB
+    proposed_at: df://com.sandwichlabs.slaw/semantics/Proposal/proposed_at#01M8KW6T4Y0TSZ7MXRQ613JM5K
+    proposed_by: df://com.sandwichlabs.slaw/semantics/Proposal/proposed_by#01M8KW6T4Y3P749R4T6TM5S23Y
+    rationale: df://com.sandwichlabs.slaw/semantics/Proposal/rationale#01M8KW6T4YC8FBW910D5EDMF8Y
+    replaces_rev: df://com.sandwichlabs.slaw/semantics/Proposal/replaces_rev#01M8KW6T4YXT27JMJHW6F9P28Q
+    decided_at: df://com.sandwichlabs.slaw/semantics/Proposal/decided_at#01M8KW6T4YYRQ1PGH49MP065AP
+  machines:
+    lifecycle:
+      uri: df://com.sandwichlabs.slaw/semantics/Proposal/machine:lifecycle#01M8KW6T4YANKNQHKXQHBNN1YS
+      states:
+        Open: df://com.sandwichlabs.slaw/semantics/Proposal/machine:lifecycle/Open#01M8KW6T4YSGSTQ78P9PENDPN6
+        Accepted: df://com.sandwichlabs.slaw/semantics/Proposal/machine:lifecycle/Accepted#01M8KW6T4YBHDA9W1QGJVMBWYB
+        Rejected: df://com.sandwichlabs.slaw/semantics/Proposal/machine:lifecycle/Rejected#01M8KW6T4YZR4FM43C4CRH3RPV
+      transitions:
+        Open:ProposalAccepted:Accepted: df://com.sandwichlabs.slaw/semantics/Proposal/machine:lifecycle/Open:ProposalAccepted:Accepted#01M8KW6T4YG3MHPE17HTCBR9ZF
+        Open:ProposalRejected:Rejected: df://com.sandwichlabs.slaw/semantics/Proposal/machine:lifecycle/Open:ProposalRejected:Rejected#01M8KW6T4YA5HZKVVD67ZHJAZV
+  rules:
+    R-001: df://com.sandwichlabs.slaw/semantics/Proposal/rule:R-001#01M8KW6T4Y0QGEGSJGSQ45ZMB5
+    R-002: df://com.sandwichlabs.slaw/semantics/Proposal/rule:R-002#01M8KW6T4Y9G8HK2CYAB21WAP1
+  refs:
+    ProposalAccepted: df://com.sandwichlabs.slaw/semantics/ProposalAccepted#01M8KW6T4YWP323FM8XY0WWFKX
+    ProposalRejected: df://com.sandwichlabs.slaw/semantics/ProposalRejected#01M8KW6T4YEYYKX562Y0ET2KN7
+    REQ-001: df://com.sandwichlabs.slaw/requirements/REQ-001
+    REQ-002: df://com.sandwichlabs.slaw/requirements/REQ-002
+    REQ-003: df://com.sandwichlabs.slaw/requirements/REQ-003
+    REQ-004: df://com.sandwichlabs.slaw/requirements/REQ-004
