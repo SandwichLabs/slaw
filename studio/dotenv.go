@@ -31,7 +31,7 @@ func (a *App) AllowDotEnv() (*workspace.DotEnvStatus, error) {
 	return a.decideDotEnv(workspace.Workspace.AllowDotEnv)
 }
 
-// DenyDotEnv records that the .env must not be loaded, until revoked.
+// DenyDotEnv records that the .env must not be loaded, until revoked or allowed.
 func (a *App) DenyDotEnv() (*workspace.DotEnvStatus, error) {
 	return a.decideDotEnv(workspace.Workspace.DenyDotEnv)
 }

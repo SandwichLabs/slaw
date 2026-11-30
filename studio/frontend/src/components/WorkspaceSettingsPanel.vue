@@ -162,7 +162,7 @@ onUnmounted(() => unsub?.())
           <div class="help" data-testid="dotenv-settings-names">Variables: <template v-if="dotenv.names.length"><template v-for="(n, i) in dotenv.names" :key="n"><code>{{ n }}</code><template v-if="i < dotenv.names.length - 1">, </template></template></template><template v-else>none</template>. Values are never shown.</div>
           <div v-for="s in dotenv.satisfies" :key="s.connection" class="help">Signs in <b>{{ s.connection }}</b> through <code>{{ s.signIn }}</code> ({{ s.variables.join(', ') }}).</div>
           <div v-if="dotenv.state === 'changed'" class="help">The file changed after you allowed it. {{ dotenv.loaded ? 'The values from before the change stay loaded until you allow it again.' : 'Allow it again to load the new content.' }}</div>
-          <div v-if="dotenv.state === 'denied'" class="help">Slaw won't load it, even after edits, until you revoke this.</div>
+          <div v-if="dotenv.state === 'denied'" class="help">Slaw won't load it, even after edits, until you allow it or revoke this.</div>
           <div v-if="dotenv.trackedByGit" class="help" role="alert" style="color: var(--sh-error); font-weight: 600;">Git tracks this file, so a credential is committed. Remove it from git (<code>git rm --cached .env</code>) and rotate the credential.</div>
           <div v-for="w in dotenv.warnings ?? []" :key="w" class="help">{{ w }}</div>
           <div v-if="dotenvError" class="help" role="alert" style="color: var(--sh-error);">{{ dotenvError }}</div>

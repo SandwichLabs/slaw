@@ -26,7 +26,7 @@ const (
 //
 // Allow is keyed by absolute path plus content hash, like `direnv allow`: any
 // change to the file ends the allow. Deny is keyed by path alone and holds
-// until revoked.
+// until revoked or replaced by an allow.
 type Decisions struct {
 	t *trustfile.Decisions
 }
@@ -54,7 +54,7 @@ func (d *Decisions) Allow(path, hash string) error {
 	return d.t.Allow(path, hash)
 }
 
-// Deny records a deny of path (until revoked).
+// Deny records a deny of path (until revoked or replaced by an allow).
 func (d *Decisions) Deny(path string) error { return d.t.Deny(path) }
 
 // Revoke forgets any decision for path.
