@@ -95,7 +95,7 @@ stateDiagram-v2
 |---|---|---|---|---|---|---|
 | Undecided, Allowed, Denied | Allowed | [ContentAllowed](<#df-object-content-allowed>) | <code>allow</code> | <code>event.hash \!= '' \&\& (subject == 'dotenv' \|\| (event.shown \!= '' \&\& event.shown == event.hash))</code> | <code>sha256 = event.hash</code> | A .env allows whatever it reads now (no shown hash); a view needs the shown hash to equal the current one; an allow replaces a deny. |
 | Undecided, Allowed, Denied | Denied | [ContentDenied](<#df-object-content-denied>) | <code>deny</code> |  | <code>sha256 = ''</code> |  |
-| Allowed, Denied, Undecided | Undecided | [DecisionRevoked](<#df-object-decision-revoked>) | <code>revoke</code> |  | <code>sha256 = ''</code> |  |
+| Undecided, Allowed, Denied | Undecided | [DecisionRevoked](<#df-object-decision-revoked>) | <code>revoke</code> |  | <code>sha256 = ''</code> |  |
 
 Transition sources:
 
@@ -104,7 +104,7 @@ Transition sources:
 - Undecided, Allowed, Denied → Allowed: <code>internal/trustfile/trustfile.go</code> · <code>Decisions.AllowIfNote</code>
 - Undecided, Allowed, Denied → Allowed: <code>internal/workspace/artifact\_view.go</code> · <code>workspace.AllowArtifactViewCtx</code>
 - Undecided, Allowed, Denied → Denied: <code>internal/trustfile/trustfile.go</code> · <code>Decisions.Deny</code>
-- Allowed, Denied, Undecided → Undecided: <code>internal/trustfile/trustfile.go</code> · <code>Decisions.Revoke</code>
+- Undecided, Allowed, Denied → Undecided: <code>internal/trustfile/trustfile.go</code> · <code>Decisions.Revoke</code>
 
 ### <a id="df-object-trust-reading"></a>TrustReading
 

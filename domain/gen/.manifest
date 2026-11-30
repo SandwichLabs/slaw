@@ -30,7 +30,7 @@
     {
       "path": "gen/docs/trust.md",
       "target": "docs",
-      "sha256": "0f9857df3cf588bcc6943b735ddbf529e8fa1a19b5014c40e21f105abacf2f3e"
+      "sha256": "b54d3b00cd9a5bc3489acc35b310d8a66fcb8d4b536e59483aa78905c9de9f49"
     },
     {
       "path": "gen/docs/watches.md",
