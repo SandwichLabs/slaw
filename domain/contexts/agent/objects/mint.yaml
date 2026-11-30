@@ -16,6 +16,7 @@ fields:
   - name: mintable
     type: boolean
     required: true
+    description: The run mints a receipt (Run.Mintable).
 rules:
   - id: R-037
     expression: mintable == (executed && stmt in ['select', 'explain'])
@@ -27,6 +28,9 @@ rules:
       - name: a write
         expect: pass
         payload: {executed: true, mintable: false, stmt: other}
+      - name: a write mints
+        expect: fail
+        payload: {executed: true, mintable: true, stmt: other}
 meta: # written by DomainForge; do not edit
   uri: df://com.sandwichlabs.slaw/agent/Mint#01M8KXKZ30GK961XZ9SEFYW89J
   fields:

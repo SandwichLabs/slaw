@@ -20,14 +20,19 @@ machines:
     states:
       - name: Pending
         initial: true
+        description: Wait is blocked and the card is shown.
       - name: Approved
         terminal: true
+        description: The person said yes; the write runs after its gates are checked again.
       - name: Declined
         terminal: true
+        description: The person said no; nothing ran.
       - name: Expired
         terminal: true
+        description: No answer before the deadline; nothing ran.
       - name: Cancelled
         terminal: true
+        description: The turn stopped or the workspace closed; nothing ran.
     transitions:
       - from: Pending
         to: Expired

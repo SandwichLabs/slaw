@@ -136,7 +136,15 @@ Linked from:
 
 Status accepted
 
-No agent tool or MCP method shall allow, deny or revoke a view, page or .env.
+No agent tool or MCP method shall allow, deny or revoke a view, page or .env. The model does not check this, because it is the absence of a tool, which a lifecycle cannot express; TrustDecision links here so the requirement is traced. TestNoToolCanAllowAView guards it for views; nothing like it guards a .env.
+
+Sources:
+
+- <code>internal/agents/artifact\_script\_test.go</code> · <code>TestNoToolCanAllowAView</code>
+
+Linked from:
+
+- [object Trust.TrustDecision](<trust.md#df-object-trust-decision>)
 
 ## <a id="df-req-020"></a>REQ-020 A watch asks exactly one question under exactly one condition
 
@@ -194,6 +202,7 @@ slaw watch check shall exit 1 when any alert fired, else 2 when any check erred,
 Sources:
 
 - docs/reference/watches.md
+- <code>cmd/watch.go</code> · <code>watchExit</code>
 
 Linked from:
 
@@ -209,6 +218,7 @@ The effective tier shall be the person's choice (default read-write) clamped to 
 Sources:
 
 - docs/reference/agent-policy.md
+- <code>internal/workspace/policy.go</code> · <code>EffectivePolicy</code>
 
 Linked from:
 
@@ -261,6 +271,7 @@ A receipt retention limit that is unset (zero or less) shall take its default, a
 Sources:
 
 - docs/reference/receipts.md
+- <code>internal/receipts/policy.go</code> · <code>Policy.Clamp</code>
 
 Linked from:
 

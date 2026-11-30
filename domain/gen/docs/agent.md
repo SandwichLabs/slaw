@@ -8,16 +8,17 @@ What the agent may do (tiers, the write gate, approvals) and what its reads leav
 
 Sources:
 
+- <code>internal/agents/sandbox.go</code> · <code>SandboxConfig</code>
 - docs/reference/agent-policy.md
 
 ## Objects
 
 | Object | Kind | Description |
 |---|---|---|
-| [ApprovalCancelled](<#df-object-approval-cancelled>) | event |  |
+| [ApprovalCancelled](<#df-object-approval-cancelled>) | event | CancelAll (workspace open, close or switch) or the turn's own cancel. |
 | [ApprovalDeclined](<#df-object-approval-declined>) | event | ApprovalQueue.Resolve(id, false). |
 | [ApprovalGranted](<#df-object-approval-granted>) | event | ApprovalQueue.Resolve(id, true): the person's OK. |
-| [ApprovalTimedOut](<#df-object-approval-timed-out>) | event |  |
+| [ApprovalTimedOut](<#df-object-approval-timed-out>) | event | The wait's deadline passed with no answer (5 minutes in Studio). |
 | [Approval](<#df-object-approval>) | aggregate | One registered ApprovalQueue.Wait. |
 | [Mint](<#df-object-mint>) | value\_object | Whether a finished run mints a receipt. |
 | [ParamKept](<#df-object-param-kept>) | value\_object | One parameter value of a receipt as given and as ApplyParams keeps it. |
@@ -31,6 +32,8 @@ Sources:
 ### <a id="df-object-approval-cancelled"></a>ApprovalCancelled
 
 event
+
+CancelAll (workspace open, close or switch) or the turn's own cancel.
 
 ### <a id="df-object-approval-declined"></a>ApprovalDeclined
 
@@ -48,11 +51,17 @@ ApprovalQueue.Resolve(id, true): the person's OK.
 
 event
 
+The wait's deadline passed with no answer (5 minutes in Studio).
+
 ### <a id="df-object-approval"></a>Approval
 
 aggregate · requirements [REQ-031](<requirements.md#df-req-031>)
 
 One registered ApprovalQueue.Wait.
+
+Sources:
+
+- <code>internal/agents/approval.go</code> · <code>ApprovalQueue.Wait</code>
 
 | Field | Type | Required | Constraints | schema.org | Description |
 |---|---|---|---|---|---|
@@ -85,11 +94,11 @@ stateDiagram-v2
 
 | State | Initial | Terminal | Description |
 |---|---|---|---|
-| Pending | yes |  |  |
-| Approved |  | yes |  |
-| Declined |  | yes |  |
-| Expired |  | yes |  |
-| Cancelled |  | yes |  |
+| Pending | yes |  | Wait is blocked and the card is shown. |
+| Approved |  | yes | The person said yes; the write runs after its gates are checked again. |
+| Declined |  | yes | The person said no; nothing ran. |
+| Expired |  | yes | No answer before the deadline; nothing ran. |
+| Cancelled |  | yes | The turn stopped or the workspace closed; nothing ran. |
 
 | From | To | Event | Command | Guard | Effects | Actions | Description |
 |---|---|---|---|---|---|---|---|
@@ -98,23 +107,33 @@ stateDiagram-v2
 | Pending | Approved | [ApprovalGranted](<#df-object-approval-granted>) | <code>approve</code> |  |  |  |  |
 | Pending | Declined | [ApprovalDeclined](<#df-object-approval-declined>) | <code>decline</code> |  |  |  |  |
 
+Transition sources:
+
+- Pending → Cancelled: <code>internal/agents/approval.go</code> · <code>ApprovalQueue.CancelAll</code>
+- Pending → Approved: <code>internal/agents/approval.go</code> · <code>ApprovalQueue.Resolve</code>
+- Pending → Declined: <code>internal/agents/approval.go</code> · <code>ApprovalQueue.Resolve</code>
+
 ### <a id="df-object-mint"></a>Mint
 
 value\_object
 
 Whether a finished run mints a receipt.
 
+Sources:
+
+- <code>internal/receipts/run.go</code> · <code>Facts.Mintable</code>
+
 | Field | Type | Required | Constraints | schema.org | Description |
 |---|---|---|---|---|---|
 | <code>executed</code> | <code>boolean</code> | yes |  |  | The executed text is known. |
 | <code>stmt</code> | <code>string</code> | yes | one of <code>select</code>, <code>explain</code>, <code>other</code>, <code>unknown</code> |  |  |
-| <code>mintable</code> | <code>boolean</code> | yes |  |  |  |
+| <code>mintable</code> | <code>boolean</code> | yes |  |  | The run mints a receipt (Run.Mintable). |
 
 #### Rules
 
 | Rule | Severity | Enforcement | Expression | Message | Requirements | Cases |
 |---|---|---|---|---|---|---|
-| <a id="df-rule-r-037"></a>R-037 | error | extension | <code>mintable == (executed \&\& stmt in \['select', 'explain'\])</code> | Only a single SELECT or EXPLAIN that ran mints a receipt. |  | 2: 2 pass, 0 fail |
+| <a id="df-rule-r-037"></a>R-037 | error | extension | <code>mintable == (executed \&\& stmt in \['select', 'explain'\])</code> | Only a single SELECT or EXPLAIN that ran mints a receipt. |  | 3: 2 pass, 1 fail |
 
 ### <a id="df-object-param-kept"></a>ParamKept
 
@@ -122,15 +141,19 @@ value\_object
 
 One parameter value of a receipt as given and as ApplyParams keeps it.
 
+Sources:
+
+- <code>internal/receipts/policy.go</code> · <code>Policy.ApplyParams</code>
+
 | Field | Type | Required | Constraints | schema.org | Description |
 |---|---|---|---|---|---|
-| <code>keepParams</code> | <code>boolean</code> | yes |  |  |  |
-| <code>inWithheld</code> | <code>boolean</code> | yes |  |  |  |
-| <code>inTruncated</code> | <code>boolean</code> | yes |  |  |  |
-| <code>valueBytes</code> | <code>integer</code> | yes | min 0 |  |  |
-| <code>outBytes</code> | <code>integer</code> | yes | min 0 |  |  |
-| <code>outTruncated</code> | <code>boolean</code> | yes |  |  |  |
-| <code>outWithheld</code> | <code>boolean</code> | yes |  |  |  |
+| <code>keepParams</code> | <code>boolean</code> | yes |  |  | The person's Keep parameter values setting (Policy.KeepParams). |
+| <code>inWithheld</code> | <code>boolean</code> | yes |  |  | The value came in withheld: the run never had it to keep. |
+| <code>inTruncated</code> | <code>boolean</code> | yes |  |  | The value came in already cut short. |
+| <code>valueBytes</code> | <code>integer</code> | yes | min 0 |  | The value's length in bytes as given. |
+| <code>outBytes</code> | <code>integer</code> | yes | min 0 |  | The kept value's length in bytes; 0 when nothing is kept. |
+| <code>outTruncated</code> | <code>boolean</code> | yes |  |  | The kept value is marked truncated: it came in cut, or ApplyParams cut it to 256 bytes. |
+| <code>outWithheld</code> | <code>boolean</code> | yes |  |  | The kept value is marked withheld. |
 
 #### Rules
 
@@ -143,6 +166,10 @@ One parameter value of a receipt as given and as ApplyParams keeps it.
 value\_object · requirements [REQ-030](<requirements.md#df-req-030>)
 
 A committed ceiling and one person's settings, and the policy EffectivePolicy computes.
+
+Sources:
+
+- <code>internal/workspace/policy.go</code> · <code>EffectivePolicy</code>
 
 | Field | Type | Required | Constraints | schema.org | Description |
 |---|---|---|---|---|---|
@@ -158,13 +185,22 @@ A committed ceiling and one person's settings, and the policy EffectivePolicy co
 | Rule | Severity | Enforcement | Expression | Message | Requirements | Cases |
 |---|---|---|---|---|---|---|
 | <a id="df-rule-r-030"></a>R-030 | error | extension | <code>sandbox == (\!((localSandbox == '' ? 'read-write' : localSandbox) in \['read-only', 'read-write', 'full'\]) ? 'read-only' : ceilingSandbox == '' ? (localSandbox == '' ? 'read-write' : localSandbox) : \!(ceilingSandbox in \['read-only', 'read-write', 'full'\]) ? 'read-only' : \{'read-only': 0, 'read-write': 1, 'full': 2\}\[ceilingSandbox\] \< \{'read-only': 0, 'read-write': 1, 'full': 2\}\[localSandbox == '' ? 'read-write' : localSandbox\] ? ceilingSandbox : (localSandbox == '' ? 'read-write' : localSandbox))</code> | The tier is the person's (default read-write), clamped to the ceiling; an unknown tier on either side is read-only. | [REQ-030](<requirements.md#df-req-030>) | 5: 4 pass, 1 fail |
-| <a id="df-rule-r-031"></a>R-031 | error | extension | <code>ask == (ceilingAsk == 'on' \|\| localAsk \!= 'off')</code> | Ask before changes is on unless the person turned it off and the committed config does not require it. | [REQ-030](<requirements.md#df-req-030>) | 4: 4 pass, 0 fail |
+| <a id="df-rule-r-031"></a>R-031 | error | extension | <code>ask == (ceilingAsk == 'on' \|\| localAsk \!= 'off')</code> | Ask before changes is on unless the person turned it off and the committed config does not require it. | [REQ-030](<requirements.md#df-req-030>) | 5: 4 pass, 1 fail |
+
+Rule sources:
+
+- R-030: <code>internal/workspace/policy.go</code> · <code>minTier</code>
+- R-031: <code>internal/workspace/policy.go</code> · <code>EffectivePolicy</code>
 
 ### <a id="df-object-receipt-read"></a>ReceiptRead
 
 value\_object · requirements [REQ-032](<requirements.md#df-req-032>)
 
 One get\_receipt call and whether it returned the receipt.
+
+Sources:
+
+- <code>internal/agents/receipts.go</code> · <code>Handler.handleGetReceipt</code>
 
 | Field | Type | Required | Constraints | schema.org | Description |
 |---|---|---|---|---|---|
@@ -179,7 +215,7 @@ One get\_receipt call and whether it returned the receipt.
 
 | Rule | Severity | Enforcement | Expression | Message | Requirements | Cases |
 |---|---|---|---|---|---|---|
-| <a id="df-rule-r-038"></a>R-038 | error | extension | <code>returned == (session \!= '' \&\& idValid \&\& found \&\& actor == 'agent' \&\& receiptSession \!= '' \&\& receiptSession == session)</code> | A receipt is returned only to the agent session that minted it. | [REQ-032](<requirements.md#df-req-032>) | 3: 3 pass, 0 fail |
+| <a id="df-rule-r-038"></a>R-038 | error | extension | <code>returned == (session \!= '' \&\& idValid \&\& found \&\& actor == 'agent' \&\& receiptSession \!= '' \&\& receiptSession == session)</code> | A receipt is returned only to the agent session that minted it. | [REQ-032](<requirements.md#df-req-032>) | 4: 3 pass, 1 fail |
 
 ### <a id="df-object-retention-policy"></a>RetentionPolicy
 
@@ -187,22 +223,26 @@ value\_object · requirements [REQ-033](<requirements.md#df-req-033>)
 
 A person's receipt retention as given and as Clamp returns it (ages in hours, sizes in bytes).
 
+Sources:
+
+- <code>internal/receipts/policy.go</code> · <code>Policy.Clamp</code>
+
 | Field | Type | Required | Constraints | schema.org | Description |
 |---|---|---|---|---|---|
-| <code>maxAgeHours</code> | <code>integer</code> | yes |  |  |  |
-| <code>maxCount</code> | <code>integer</code> | yes |  |  |  |
-| <code>maxBytes</code> | <code>integer</code> | yes |  |  |  |
-| <code>outAgeHours</code> | <code>integer</code> | yes |  |  |  |
-| <code>outCount</code> | <code>integer</code> | yes |  |  |  |
-| <code>outBytes</code> | <code>integer</code> | yes |  |  |  |
+| <code>maxAgeHours</code> | <code>integer</code> | yes |  |  | The age limit the person set, in hours; 0 or less is unset. |
+| <code>maxCount</code> | <code>integer</code> | yes |  |  | The receipt count limit the person set; 0 or less is unset. |
+| <code>maxBytes</code> | <code>integer</code> | yes |  |  | The size limit the person set, in bytes; 0 or less is unset. |
+| <code>outAgeHours</code> | <code>integer</code> | yes |  |  | The age limit Clamp keeps, in hours. |
+| <code>outCount</code> | <code>integer</code> | yes |  |  | The count limit Clamp keeps. |
+| <code>outBytes</code> | <code>integer</code> | yes |  |  | The size limit Clamp keeps, in bytes. |
 
 #### Rules
 
 | Rule | Severity | Enforcement | Expression | Message | Requirements | Cases |
 |---|---|---|---|---|---|---|
-| <a id="df-rule-r-035"></a>R-035 | error | extension | <code>outAgeHours == (maxAgeHours \<= 0 ? 720 : maxAgeHours \< 24 ? 24 : maxAgeHours \> 8760 ? 8760 : maxAgeHours)</code> | An unset age takes 30 days; any age is kept between 1 and 365 days. | [REQ-033](<requirements.md#df-req-033>) | 3: 3 pass, 0 fail |
-| <a id="df-rule-r-039"></a>R-039 | error | extension | <code>outCount == (maxCount \<= 0 ? 20000 : maxCount \< 100 ? 100 : maxCount \> 200000 ? 200000 : maxCount)</code> | An unset count takes 20,000; any count is kept between 100 and 200,000. | [REQ-033](<requirements.md#df-req-033>) | 3: 3 pass, 0 fail |
-| <a id="df-rule-r-040"></a>R-040 | error | extension | <code>outBytes == (maxBytes \<= 0 ? 67108864 : maxBytes \< 1048576 ? 1048576 : maxBytes \> 1073741824 ? 1073741824 : maxBytes)</code> | An unset size takes 64 MiB; any size is kept between 1 MiB and 1 GiB. | [REQ-033](<requirements.md#df-req-033>) | 3: 3 pass, 0 fail |
+| <a id="df-rule-r-035"></a>R-035 | error | extension | <code>outAgeHours == (maxAgeHours \<= 0 ? 720 : maxAgeHours \< 24 ? 24 : maxAgeHours \> 8760 ? 8760 : maxAgeHours)</code> | An unset age takes 30 days; any age is kept between 1 and 365 days. | [REQ-033](<requirements.md#df-req-033>) | 4: 3 pass, 1 fail |
+| <a id="df-rule-r-039"></a>R-039 | error | extension | <code>outCount == (maxCount \<= 0 ? 20000 : maxCount \< 100 ? 100 : maxCount \> 200000 ? 200000 : maxCount)</code> | An unset count takes 20,000; any count is kept between 100 and 200,000. | [REQ-033](<requirements.md#df-req-033>) | 4: 3 pass, 1 fail |
+| <a id="df-rule-r-040"></a>R-040 | error | extension | <code>outBytes == (maxBytes \<= 0 ? 67108864 : maxBytes \< 1048576 ? 1048576 : maxBytes \> 1073741824 ? 1073741824 : maxBytes)</code> | An unset size takes 64 MiB; any size is kept between 1 MiB and 1 GiB. | [REQ-033](<requirements.md#df-req-033>) | 4: 3 pass, 1 fail |
 
 ### <a id="df-object-sql-tier"></a>SqlTier
 
@@ -210,18 +250,22 @@ value\_object · requirements [REQ-031](<requirements.md#df-req-031>)
 
 Whether run\_query's tier allows one classified statement.
 
+Sources:
+
+- <code>internal/agents/sql\_classify.go</code> · <code>SandboxConfig.checkSQLClass</code>
+
 | Field | Type | Required | Constraints | schema.org | Description |
 |---|---|---|---|---|---|
 | <code>class</code> | <code>string</code> | yes | one of <code>read</code>, <code>write</code>, <code>ddl</code>, <code>other</code> |  |  |
-| <code>tier</code> | <code>string</code> | yes |  |  |  |
-| <code>secretsDenied</code> | <code>boolean</code> | yes |  |  |  |
+| <code>tier</code> | <code>string</code> | yes |  |  | The tier the handler runs in; any text, so an unknown tier is covered (it allows nothing). |
+| <code>secretsDenied</code> | <code>boolean</code> | yes |  |  | The statement reads or names DuckDB secrets (secretsDeniedMsg). |
 | <code>allowed</code> | <code>boolean</code> | yes |  |  |  |
 
 #### Rules
 
 | Rule | Severity | Enforcement | Expression | Message | Requirements | Cases |
 |---|---|---|---|---|---|---|
-| <a id="df-rule-r-033"></a>R-033 | error | extension | <code>allowed == (\!secretsDenied \&\& class \!= 'other' \&\& (tier == 'full' \|\| (tier == 'read-write' \&\& class \!= 'ddl') \|\| (tier == 'read-only' \&\& class == 'read')))</code> | A statement the policy cannot classify, or that touches secrets, is refused in every tier; read-only runs reads; read-write adds writes; full adds DDL. | [REQ-031](<requirements.md#df-req-031>) | 3: 3 pass, 0 fail |
+| <a id="df-rule-r-033"></a>R-033 | error | extension | <code>allowed == (\!secretsDenied \&\& class \!= 'other' \&\& (tier == 'full' \|\| (tier == 'read-write' \&\& class \!= 'ddl') \|\| (tier == 'read-only' \&\& class == 'read')))</code> | A statement the policy cannot classify, or that touches secrets, is refused in every tier; read-only runs reads; read-write adds writes; full adds DDL. | [REQ-031](<requirements.md#df-req-031>) | 4: 3 pass, 1 fail |
 
 ### <a id="df-object-tool-tier"></a>ToolTier
 
@@ -229,24 +273,35 @@ value\_object · requirements [REQ-031](<requirements.md#df-req-031>)
 
 Whether a tier lets a tool be called at all.
 
+Sources:
+
+- <code>internal/agents/tools.go</code> · <code>TierAllows</code>
+- <code>internal/agents/sandbox.go</code> · <code>categoryPermissions</code>
+
 | Field | Type | Required | Constraints | schema.org | Description |
 |---|---|---|---|---|---|
 | <code>tool</code> | <code>string</code> | yes |  |  |  |
 | <code>category</code> | <code>string</code> | yes | one of <code>introspect</code>, <code>data</code>, <code>content</code>, <code>schema</code> |  |  |
-| <code>tier</code> | <code>string</code> | yes |  |  |  |
+| <code>tier</code> | <code>string</code> | yes |  |  | The tier the handler runs in; any text, so an unknown tier is covered (it allows only run\_query, gated per statement). |
 | <code>allowed</code> | <code>boolean</code> | yes |  |  |  |
 
 #### Rules
 
 | Rule | Severity | Enforcement | Expression | Message | Requirements | Cases |
 |---|---|---|---|---|---|---|
-| <a id="df-rule-r-032"></a>R-032 | error | extension | <code>allowed == (tool == 'run\_query' \|\| (tier in \['read-only', 'read-write', 'full'\] \&\& category == 'introspect') \|\| (tier in \['read-write', 'full'\] \&\& category in \['data', 'content'\]) \|\| (tier == 'full' \&\& category == 'schema'))</code> | read-only: introspect; read-write adds data and content; full adds schema; run\_query is gated per statement instead. | [REQ-031](<requirements.md#df-req-031>) | 4: 4 pass, 0 fail |
+| <a id="df-rule-r-032"></a>R-032 | error | extension | <code>allowed == (tool == 'run\_query' \|\| (tier in \['read-only', 'read-write', 'full'\] \&\& category == 'introspect') \|\| (tier in \['read-write', 'full'\] \&\& category in \['data', 'content'\]) \|\| (tier == 'full' \&\& category == 'schema'))</code> | read-only: introspect; read-write adds data and content; full adds schema; run\_query is gated per statement instead. | [REQ-031](<requirements.md#df-req-031>) | 5: 4 pass, 1 fail |
 
 ### <a id="df-object-write-gate"></a>WriteGate
 
 value\_object · requirements [REQ-031](<requirements.md#df-req-031>)
 
 One write's target connection after the tier allowed it: refused, asked, or run without asking.
+
+Sources:
+
+- <code>internal/agents/policy\_handler.go</code> · <code>writeGates</code>
+- <code>internal/agents/handler.go</code> · <code>Handler.Handle</code>
+- <code>internal/agents/handler\_query.go</code> · <code>Handler.runQuery</code>
 
 | Field | Type | Required | Constraints | schema.org | Description |
 |---|---|---|---|---|---|
@@ -261,7 +316,7 @@ One write's target connection after the tier allowed it: refused, asked, or run 
 
 | Rule | Severity | Enforcement | Expression | Message | Requirements | Cases |
 |---|---|---|---|---|---|---|
-| <a id="df-rule-r-034"></a>R-034 | error | extension | <code>outcome == (system \|\| readOnly ? 'refused' : ((askBeforeChanges \&\& \!exempt) \|\| \!local) ? 'asked' : 'runs')</code> | A read-only or system target refuses the write; a non-local one is always asked; else Ask before changes decides. | [REQ-031](<requirements.md#df-req-031>) | 3: 3 pass, 0 fail |
+| <a id="df-rule-r-034"></a>R-034 | error | extension | <code>outcome == (system \|\| readOnly ? 'refused' : ((askBeforeChanges \&\& \!exempt) \|\| \!local) ? 'asked' : 'runs')</code> | A read-only or system target refuses the write; a non-local one is always asked; else Ask before changes decides. | [REQ-031](<requirements.md#df-req-031>) | 4: 3 pass, 1 fail |
 
 ## Flows
 
@@ -273,6 +328,7 @@ An agent write that passed the tier and the connection gates waits for the perso
 
 Sources:
 
+- <code>internal/agents/handler.go</code> · <code>Handler.awaitApproval</code>
 - docs/reference/agent-policy.md
 
 | Instance | Aggregate | Start | With | Shared |
@@ -302,6 +358,10 @@ sequenceDiagram
 | Step | Actor | Handled by | Event | Policy |
 |---|---|---|---|---|
 | <code>AwaitApproval</code> | Person | <code>approval</code> | [ApprovalGranted](<#df-object-approval-granted>) | The write runs only when the person approves; Studio then re-checks the tier and the connection before it runs. |
+
+Step sources:
+
+- <code>AwaitApproval</code>: <code>internal/agents/approval.go</code> · <code>ApprovalQueue.Wait</code>
 
 Interruptions, at any step:
 

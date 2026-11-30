@@ -13,9 +13,11 @@ fields:
   - name: tier
     type: string
     required: true
+    description: The tier the handler runs in; any text, so an unknown tier is covered (it allows nothing).
   - name: secretsDenied
     type: boolean
     required: true
+    description: The statement reads or names DuckDB secrets (secretsDeniedMsg).
   - name: allowed
     type: boolean
     required: true
@@ -34,6 +36,9 @@ rules:
       - name: read-write ddl
         expect: pass
         payload: {allowed: false, class: ddl, secretsDenied: false, tier: read-write}
+      - name: secrets read let through
+        expect: fail
+        payload: {allowed: true, class: read, secretsDenied: true, tier: full}
 meta: # written by DomainForge; do not edit
   uri: df://com.sandwichlabs.slaw/agent/SqlTier#01M8KXKZ30PS9JVBJ727W83Q49
   fields:

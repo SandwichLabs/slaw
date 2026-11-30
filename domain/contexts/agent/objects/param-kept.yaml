@@ -8,26 +8,33 @@ fields:
   - name: keepParams
     type: boolean
     required: true
+    description: The person's Keep parameter values setting (Policy.KeepParams).
   - name: inWithheld
     type: boolean
     required: true
+    description: 'The value came in withheld: the run never had it to keep.'
   - name: inTruncated
     type: boolean
     required: true
+    description: The value came in already cut short.
   - name: valueBytes
     type: integer
     required: true
+    description: The value's length in bytes as given.
     min: 0
   - name: outBytes
     type: integer
     required: true
+    description: The kept value's length in bytes; 0 when nothing is kept.
     min: 0
   - name: outTruncated
     type: boolean
     required: true
+    description: 'The kept value is marked truncated: it came in cut, or ApplyParams cut it to 256 bytes.'
   - name: outWithheld
     type: boolean
     required: true
+    description: The kept value is marked withheld.
 rules:
   - id: R-036
     expression: '!keepParams ? (outBytes == 0 && !outTruncated && !outWithheld) : inWithheld ? (outWithheld && outBytes == 0 && !outTruncated) : !outWithheld && (valueBytes <= 256 ? (outBytes == valueBytes && outTruncated == inTruncated) : (outBytes <= 256 && outBytes >= 253 && outTruncated))'

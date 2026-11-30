@@ -1,7 +1,7 @@
 name: TrustDecision
 kind: aggregate
 description: One path's entry in a decision file, and what the wrappers (dotenv, artifact views) put in front of it.
-requirements: [REQ-010, REQ-011, REQ-012]
+requirements: [REQ-010, REQ-011, REQ-012, REQ-013]
 sources:
   - path: internal/trustfile/trustfile.go
     symbol: decision
@@ -34,8 +34,11 @@ machines:
     states:
       - name: Undecided
         initial: true
+        description: 'No entry for the path: the content is asked about, never loaded or run.'
       - name: Allowed
+        description: Allowed for one hash; content with any other hash reads as changed.
       - name: Denied
+        description: Denied by path, whatever the content's hash.
     transitions:
       - from: Undecided
         to: Allowed
@@ -173,3 +176,4 @@ meta: # written by DomainForge; do not edit
     REQ-010: df://com.sandwichlabs.slaw/requirements/REQ-010
     REQ-011: df://com.sandwichlabs.slaw/requirements/REQ-011
     REQ-012: df://com.sandwichlabs.slaw/requirements/REQ-012
+    REQ-013: df://com.sandwichlabs.slaw/requirements/REQ-013

@@ -45,6 +45,7 @@ fields:
   - name: proposed_at
     type: string
     required: true
+    description: RFC 3339 time the proposal was filed.
   - name: proposed_by
     type: string
     required: true
@@ -55,7 +56,7 @@ fields:
   - name: rationale
     type: string
     required: true
-    description: Required means not blank (strings.TrimSpace); the first model said min_length 1 and let "   " through, which the agreement test caught.
+    description: Why the definition is proposed; required and not blank (strings.TrimSpace), at most 2,000 characters.
     min_length: 1
     max_length: 2000
     pattern: \S
@@ -83,10 +84,13 @@ machines:
     states:
       - name: Open
         initial: true
+        description: Waiting in the inbox; decided_at is empty.
       - name: Accepted
         terminal: true
+        description: The definition was written (or already read as proposed) and the proposal marked.
       - name: Rejected
         terminal: true
+        description: Declined by a person; nothing was written.
     transitions:
       - from: Open
         to: Accepted

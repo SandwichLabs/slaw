@@ -18,6 +18,7 @@ fields:
   - name: tier
     type: string
     required: true
+    description: The tier the handler runs in; any text, so an unknown tier is covered (it allows only run_query, gated per statement).
   - name: allowed
     type: boolean
     required: true
@@ -39,6 +40,9 @@ rules:
       - name: unknown tier allows nothing
         expect: pass
         payload: {allowed: false, category: introspect, tier: admin, tool: list_tables}
+      - name: read-only calls a data tool
+        expect: fail
+        payload: {allowed: true, category: data, tier: read-only, tool: write_cell}
 meta: # written by DomainForge; do not edit
   uri: df://com.sandwichlabs.slaw/agent/ToolTier#01M8KXKZ30BH6BT8DBCEJFKYN1
   fields:
