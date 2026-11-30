@@ -24,10 +24,10 @@ Sources:
 
 event
 
-| Field | Type | Required | Constraints | schema.org | Description |
-|---|---|---|---|---|---|
-| <code>hash</code> | <code>string</code> | yes |  |  | The content's hash as read when the allow runs; empty when there is no usable content. |
-| <code>shown</code> | <code>string</code> | yes |  |  | The hash the person was shown (views); ignored for a .env. |
+| Field | Type | Required | Description |
+|---|---|---|---|
+| <code>hash</code> | <code>string</code> | yes | The content's hash as read when the allow runs; empty when there is no usable content. |
+| <code>shown</code> | <code>string</code> | yes | The hash the person was shown (views); ignored for a .env. |
 
 ### <a id="df-object-content-denied"></a>ContentDenied
 
@@ -51,12 +51,12 @@ Sources:
 
 - <code>internal/trustfile/trustfile.go</code> · <code>decision</code>
 
-| Field | Type | Required | Constraints | schema.org | Description |
-|---|---|---|---|---|---|
-| <code>path</code> | <code>string</code> | identity |  |  | The canonical path the caller keys by (viewKey for a view, root/.env for a .env). |
-| <code>subject</code> | <code>string</code> | yes | one of <code>dotenv</code>, <code>view</code> |  | dotenv for a workspace .env; view for a script view or an HTML page (both go through AllowIfNote). |
-| <code>decision</code> | <code>string</code> | yes | one of <code>undecided</code>, <code>allowed</code>, <code>denied</code> |  | The stored entry; undecided is no entry. |
-| <code>sha256</code> | <code>string</code> | yes |  |  | The hash an allow was recorded with; empty otherwise. |
+| Field | Type | Required | Constraints | Description |
+|---|---|---|---|---|
+| <code>path</code> | <code>string</code> | identity |  | The canonical path the caller keys by (viewKey for a view, root/.env for a .env). |
+| <code>subject</code> | <code>string</code> | yes | one of <code>dotenv</code>, <code>view</code> | dotenv for a workspace .env; view for a script view or an HTML page (both go through AllowIfNote). |
+| <code>decision</code> | <code>string</code> | yes | one of <code>undecided</code>, <code>allowed</code>, <code>denied</code> | The stored entry; undecided is no entry. |
+| <code>sha256</code> | <code>string</code> | yes |  | The hash an allow was recorded with; empty otherwise. |
 
 #### <a id="df-machine-trust-decision-lifecycle"></a>Machine lifecycle
 
@@ -74,9 +74,9 @@ stateDiagram-v2
   state "Allowed" as s2
   state "Denied" as s3
   [*] --> s1
-  s1 --> s2 : ContentAllowed #91;event.hash != '' #38;#38; (subject == 'dotenv' #124;#124; (event.shown != '' #38;#38; event.shown == event.hash))#93; / sha256 = event.hash
-  s2 --> s2 : ContentAllowed #91;event.hash != '' #38;#38; (subject == 'dotenv' #124;#124; (event.shown != '' #38;#38; event.shown == event.hash))#93; / sha256 = event.hash
-  s3 --> s2 : ContentAllowed #91;event.hash != '' #38;#38; (subject == 'dotenv' #124;#124; (event.shown != '' #38;#38; event.shown == event.hash))#93; / sha256 = event.hash
+  s1 --> s2 : ContentAllowed #91;guard#93;
+  s2 --> s2 : ContentAllowed #91;guard#93;
+  s3 --> s2 : ContentAllowed #91;guard#93;
   s1 --> s3 : ContentDenied / sha256 = ''
   s2 --> s3 : ContentDenied / sha256 = ''
   s3 --> s3 : ContentDenied / sha256 = ''
@@ -85,44 +85,26 @@ stateDiagram-v2
   s1 --> s1 : DecisionRevoked / sha256 = ''
 ```
 
-| State | Initial | Terminal | Description |
-|---|---|---|---|
-| Undecided | yes |  | No entry for the path: the content is asked about, never loaded or run. |
-| Allowed |  |  | Allowed for one hash; content with any other hash reads as changed. |
-| Denied |  |  | Denied by path, whatever the content's hash. |
+| State | Initial | Description |
+|---|---|---|
+| Undecided | yes | No entry for the path: the content is asked about, never loaded or run. |
+| Allowed |  | Allowed for one hash; content with any other hash reads as changed. |
+| Denied |  | Denied by path, whatever the content's hash. |
 
-| From | To | Event | Command | Guard | Effects | Actions | Description |
-|---|---|---|---|---|---|---|---|
-| Undecided | Allowed | [ContentAllowed](<#df-object-content-allowed>) | <code>allow</code> | <code>event.hash \!= '' \&\& (subject == 'dotenv' \|\| (event.shown \!= '' \&\& event.shown == event.hash))</code> | <code>sha256 = event.hash</code> |  | A .env allows whatever it reads now (no shown hash); a view needs the shown hash to equal the current one; an allow replaces a deny. |
-| Allowed | Allowed | [ContentAllowed](<#df-object-content-allowed>) | <code>allow</code> | <code>event.hash \!= '' \&\& (subject == 'dotenv' \|\| (event.shown \!= '' \&\& event.shown == event.hash))</code> | <code>sha256 = event.hash</code> |  | A .env allows whatever it reads now (no shown hash); a view needs the shown hash to equal the current one; an allow replaces a deny. |
-| Denied | Allowed | [ContentAllowed](<#df-object-content-allowed>) | <code>allow</code> | <code>event.hash \!= '' \&\& (subject == 'dotenv' \|\| (event.shown \!= '' \&\& event.shown == event.hash))</code> | <code>sha256 = event.hash</code> |  | A .env allows whatever it reads now (no shown hash); a view needs the shown hash to equal the current one; an allow replaces a deny. |
-| Undecided | Denied | [ContentDenied](<#df-object-content-denied>) | <code>deny</code> |  | <code>sha256 = ''</code> |  |  |
-| Allowed | Denied | [ContentDenied](<#df-object-content-denied>) | <code>deny</code> |  | <code>sha256 = ''</code> |  |  |
-| Denied | Denied | [ContentDenied](<#df-object-content-denied>) | <code>deny</code> |  | <code>sha256 = ''</code> |  |  |
-| Allowed | Undecided | [DecisionRevoked](<#df-object-decision-revoked>) | <code>revoke</code> |  | <code>sha256 = ''</code> |  |  |
-| Denied | Undecided | [DecisionRevoked](<#df-object-decision-revoked>) | <code>revoke</code> |  | <code>sha256 = ''</code> |  |  |
-| Undecided | Undecided | [DecisionRevoked](<#df-object-decision-revoked>) | <code>revoke</code> |  | <code>sha256 = ''</code> |  |  |
+| From | To | Event | Command | Guard | Effects | Description |
+|---|---|---|---|---|---|---|
+| Undecided, Allowed, Denied | Allowed | [ContentAllowed](<#df-object-content-allowed>) | <code>allow</code> | <code>event.hash \!= '' \&\& (subject == 'dotenv' \|\| (event.shown \!= '' \&\& event.shown == event.hash))</code> | <code>sha256 = event.hash</code> | A .env allows whatever it reads now (no shown hash); a view needs the shown hash to equal the current one; an allow replaces a deny. |
+| Undecided, Allowed, Denied | Denied | [ContentDenied](<#df-object-content-denied>) | <code>deny</code> |  | <code>sha256 = ''</code> |  |
+| Allowed, Denied, Undecided | Undecided | [DecisionRevoked](<#df-object-decision-revoked>) | <code>revoke</code> |  | <code>sha256 = ''</code> |  |
 
 Transition sources:
 
-- Undecided → Allowed: <code>internal/workspace/dotenv.go</code> · <code>workspace.AllowDotEnv</code>
-- Undecided → Allowed: <code>internal/dotenv/decisions.go</code> · <code>Decisions.Allow</code>
-- Undecided → Allowed: <code>internal/trustfile/trustfile.go</code> · <code>Decisions.AllowIfNote</code>
-- Undecided → Allowed: <code>internal/workspace/artifact\_view.go</code> · <code>workspace.AllowArtifactViewCtx</code>
-- Allowed → Allowed: <code>internal/workspace/dotenv.go</code> · <code>workspace.AllowDotEnv</code>
-- Allowed → Allowed: <code>internal/dotenv/decisions.go</code> · <code>Decisions.Allow</code>
-- Allowed → Allowed: <code>internal/trustfile/trustfile.go</code> · <code>Decisions.AllowIfNote</code>
-- Allowed → Allowed: <code>internal/workspace/artifact\_view.go</code> · <code>workspace.AllowArtifactViewCtx</code>
-- Denied → Allowed: <code>internal/workspace/dotenv.go</code> · <code>workspace.AllowDotEnv</code>
-- Denied → Allowed: <code>internal/dotenv/decisions.go</code> · <code>Decisions.Allow</code>
-- Denied → Allowed: <code>internal/trustfile/trustfile.go</code> · <code>Decisions.AllowIfNote</code>
-- Denied → Allowed: <code>internal/workspace/artifact\_view.go</code> · <code>workspace.AllowArtifactViewCtx</code>
-- Undecided → Denied: <code>internal/trustfile/trustfile.go</code> · <code>Decisions.Deny</code>
-- Allowed → Denied: <code>internal/trustfile/trustfile.go</code> · <code>Decisions.Deny</code>
-- Denied → Denied: <code>internal/trustfile/trustfile.go</code> · <code>Decisions.Deny</code>
-- Allowed → Undecided: <code>internal/trustfile/trustfile.go</code> · <code>Decisions.Revoke</code>
-- Denied → Undecided: <code>internal/trustfile/trustfile.go</code> · <code>Decisions.Revoke</code>
-- Undecided → Undecided: <code>internal/trustfile/trustfile.go</code> · <code>Decisions.Revoke</code>
+- Undecided, Allowed, Denied → Allowed: <code>internal/workspace/dotenv.go</code> · <code>workspace.AllowDotEnv</code>
+- Undecided, Allowed, Denied → Allowed: <code>internal/dotenv/decisions.go</code> · <code>Decisions.Allow</code>
+- Undecided, Allowed, Denied → Allowed: <code>internal/trustfile/trustfile.go</code> · <code>Decisions.AllowIfNote</code>
+- Undecided, Allowed, Denied → Allowed: <code>internal/workspace/artifact\_view.go</code> · <code>workspace.AllowArtifactViewCtx</code>
+- Undecided, Allowed, Denied → Denied: <code>internal/trustfile/trustfile.go</code> · <code>Decisions.Deny</code>
+- Allowed, Denied, Undecided → Undecided: <code>internal/trustfile/trustfile.go</code> · <code>Decisions.Revoke</code>
 
 ### <a id="df-object-trust-reading"></a>TrustReading
 
@@ -136,12 +118,12 @@ Sources:
 - <code>internal/dotenv/decisions.go</code> · <code>Decisions.State</code>
 - <code>internal/workspace/artifact\_view.go</code> · <code>workspace.ArtifactViewStateCtx</code>
 
-| Field | Type | Required | Constraints | schema.org | Description |
-|---|---|---|---|---|---|
-| <code>decision</code> | <code>string</code> | yes | one of <code>undecided</code>, <code>allowed</code>, <code>denied</code> |  |  |
-| <code>sha256</code> | <code>string</code> | yes |  |  |  |
-| <code>hash</code> | <code>string</code> | yes |  |  | The current content's hash; empty when the content is absent or unusable. |
-| <code>reported</code> | <code>string</code> | yes | one of <code>none</code>, <code>undecided</code>, <code>allowed</code>, <code>changed</code>, <code>denied</code> |  |  |
+| Field | Type | Required | Constraints | Description |
+|---|---|---|---|---|
+| <code>decision</code> | <code>string</code> | yes | one of <code>undecided</code>, <code>allowed</code>, <code>denied</code> |  |
+| <code>sha256</code> | <code>string</code> | yes |  |  |
+| <code>hash</code> | <code>string</code> | yes |  | The current content's hash; empty when the content is absent or unusable. |
+| <code>reported</code> | <code>string</code> | yes | one of <code>none</code>, <code>undecided</code>, <code>allowed</code>, <code>changed</code>, <code>denied</code> |  |
 
 #### Rules
 
@@ -162,9 +144,9 @@ Sources:
 - <code>internal/workspace/artifact\_view.go</code> · <code>workspace.AllowArtifactViewCtx</code>
 - <code>cmd/artifact\_view.go</code> · <code>confirmViewAllow</code>
 
-| Instance | Aggregate | Start | With | Shared |
-|---|---|---|---|---|
-| <code>decision</code> | [TrustDecision](<#df-object-trust-decision>) |  | <code>\{"sha256":"","subject":"view"\}</code> |  |
+| Instance | Aggregate | With |
+|---|---|---|
+| <code>decision</code> | [TrustDecision](<#df-object-trust-decision>) | <code>\{"sha256":"","subject":"view"\}</code> |
 
 ```mermaid
 sequenceDiagram

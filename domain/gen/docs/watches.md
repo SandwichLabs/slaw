@@ -29,11 +29,11 @@ Sources:
 
 - <code>cmd/watch.go</code> · <code>watchExit</code>
 
-| Field | Type | Required | Constraints | schema.org | Description |
-|---|---|---|---|---|---|
-| <code>alerts</code> | <code>integer</code> | yes | min 0 |  |  |
-| <code>errors</code> | <code>integer</code> | yes | min 0 |  |  |
-| <code>exitCode</code> | <code>integer</code> | yes | min 0; max 2 |  |  |
+| Field | Type | Required | Constraints |
+|---|---|---|---|
+| <code>alerts</code> | <code>integer</code> | yes | min 0 |
+| <code>errors</code> | <code>integer</code> | yes | min 0 |
+| <code>exitCode</code> | <code>integer</code> | yes | min 0; max 2 |
 
 #### Rules
 
@@ -55,17 +55,17 @@ Sources:
 
 - <code>internal/workspace/watches\_run.go</code> · <code>checkWatch</code>
 
-| Field | Type | Required | Constraints | schema.org | Description |
-|---|---|---|---|---|---|
-| <code>rows</code> | <code>string</code> |  | one of <code>any</code>, <code>none</code> |  |  |
-| <code>above</code> | <code>decimal</code> |  |  |  |  |
-| <code>below</code> | <code>decimal</code> |  |  |  |  |
-| <code>low</code> | <code>decimal</code> |  |  |  |  |
-| <code>high</code> | <code>decimal</code> |  |  |  |  |
-| <code>rowCount</code> | <code>integer</code> | yes | min 0 |  | Rows the runner returned. |
-| <code>valueState</code> | <code>string</code> | yes | one of <code>number</code>, <code>is\_null</code>, <code>not\_number</code>, <code>no\_value\_column</code>, <code>not\_read</code> |  | The one value of a threshold check: number, NULL, not a finite number, no single column to read (none named value among several), or not\_read for a rows check. |
-| <code>value</code> | <code>decimal</code> |  |  |  | The value when it is a number. |
-| <code>status</code> | <code>string</code> | yes | one of <code>ok</code>, <code>alert</code>, <code>error</code> |  |  |
+| Field | Type | Required | Constraints | Description |
+|---|---|---|---|---|
+| <code>rows</code> | <code>string</code> |  | one of <code>any</code>, <code>none</code> |  |
+| <code>above</code> | <code>decimal</code> |  |  |  |
+| <code>below</code> | <code>decimal</code> |  |  |  |
+| <code>low</code> | <code>decimal</code> |  |  |  |
+| <code>high</code> | <code>decimal</code> |  |  |  |
+| <code>rowCount</code> | <code>integer</code> | yes | min 0 | Rows the runner returned. |
+| <code>valueState</code> | <code>string</code> | yes | one of <code>number</code>, <code>is\_null</code>, <code>not\_number</code>, <code>no\_value\_column</code>, <code>not\_read</code> | The one value of a threshold check: number, NULL, not a finite number, no single column to read (none named value among several), or not\_read for a rows check. |
+| <code>value</code> | <code>decimal</code> |  |  | The value when it is a number. |
+| <code>status</code> | <code>string</code> | yes | one of <code>ok</code>, <code>alert</code>, <code>error</code> |  |
 
 #### Rules
 
@@ -90,16 +90,16 @@ Sources:
 - <code>internal/watches/model.go</code> · <code>Watch</code>
 - <code>internal/watches/decode.go</code> · <code>Validate</code>
 
-| Field | Type | Required | Constraints | schema.org | Description |
-|---|---|---|---|---|---|
-| <code>name</code> | <code>string</code> | identity | pattern <code>^\[a-z\_\]\[a-z0-9\_\]\{0,62\}\$</code> |  |  |
-| <code>description</code> | <code>string</code> |  | max length 200; pattern <code>^\[^\\r\\n\]\*\$</code> |  |  |
-| <code>query</code> | <code>string</code> |  | pattern <code>^\[a-z0-9\]\[a-z0-9\_-\]\{0,63\}\$</code> |  | A saved query id (question.query). |
-| <code>metric</code> | <code>string</code> |  | pattern <code>^\[a-z\_\]\[a-z0-9\_\]\{0,62\}\$</code> |  | A metric name (question.metric). |
-| <code>rows</code> | <code>string</code> |  | one of <code>any</code>, <code>none</code> |  | when.rows |
-| <code>above</code> | <code>decimal</code> |  |  |  | when.above |
-| <code>below</code> | <code>decimal</code> |  |  |  | when.below |
-| <code>outside</code> | <code>list decimal</code> |  |  |  | when.outside: \[low, high\] |
+| Field | Type | Required | Constraints | Description |
+|---|---|---|---|---|
+| <code>name</code> | <code>string</code> | identity | pattern <code>^\[a-z\_\]\[a-z0-9\_\]\{0,62\}\$</code> |  |
+| <code>description</code> | <code>string</code> |  | max length 200; pattern <code>^\[^\\r\\n\]\*\$</code> |  |
+| <code>query</code> | <code>string</code> |  | pattern <code>^\[a-z0-9\]\[a-z0-9\_-\]\{0,63\}\$</code> | A saved query id (question.query). |
+| <code>metric</code> | <code>string</code> |  | pattern <code>^\[a-z\_\]\[a-z0-9\_\]\{0,62\}\$</code> | A metric name (question.metric). |
+| <code>rows</code> | <code>string</code> |  | one of <code>any</code>, <code>none</code> | when.rows |
+| <code>above</code> | <code>decimal</code> |  |  | when.above |
+| <code>below</code> | <code>decimal</code> |  |  | when.below |
+| <code>outside</code> | <code>list decimal</code> |  |  | when.outside: \[low, high\] |
 
 Field sources:
 
