@@ -8,6 +8,7 @@ Standing questions as files, checked only for a person (slaw watch check, Studio
 
 Sources:
 
+- <code>internal/watches/model.go</code> · <code>watches</code>
 - docs/reference/watches.md
 
 ## Objects
@@ -24,6 +25,10 @@ value\_object · requirements [REQ-023](<requirements.md#df-req-023>)
 
 One \`slaw watch check\` that ran to the end (a cancel or a refusal exits 2 before this).
 
+Sources:
+
+- <code>cmd/watch.go</code> · <code>watchExit</code>
+
 | Field | Type | Required | Constraints | schema.org | Description |
 |---|---|---|---|---|---|
 | <code>alerts</code> | <code>integer</code> | yes | min 0 |  |  |
@@ -36,11 +41,19 @@ One \`slaw watch check\` that ran to the end (a cancel or a refusal exits 2 befo
 |---|---|---|---|---|---|---|
 | <a id="df-rule-r-024"></a>R-024 | error | extension | <code>exitCode == (alerts \> 0 ? 1 : errors \> 0 ? 2 : 0)</code> | An alert wins over an error, and either exits non-zero. | [REQ-023](<requirements.md#df-req-023>) | 4: 3 pass, 1 fail |
 
+Rule sources:
+
+- R-024: <code>cmd/watch.go</code> · <code>watchExit</code>
+
 ### <a id="df-object-watch-check"></a>WatchCheck
 
 value\_object · requirements [REQ-021](<requirements.md#df-req-021>), [REQ-022](<requirements.md#df-req-022>)
 
 One check's input as the runner returned it and the outcome the check reported.
+
+Sources:
+
+- <code>internal/workspace/watches\_run.go</code> · <code>checkWatch</code>
 
 | Field | Type | Required | Constraints | schema.org | Description |
 |---|---|---|---|---|---|
@@ -60,11 +73,22 @@ One check's input as the runner returned it and the outcome the check reported.
 |---|---|---|---|---|---|---|
 | <a id="df-rule-r-023"></a>R-023 | error | extension | <code>status == (has(self.rows) ? ((rows == 'any') == (rowCount \> 0) ? 'alert' : 'ok') : (rowCount \!= 1 \|\| valueState \!= 'number') ? 'error' : has(self.above) ? (value \> above ? 'alert' : 'ok') : has(self.below) ? (value \< below ? 'alert' : 'ok') : ((value \< low \|\| value \> high) ? 'alert' : 'ok'))</code> | rows: any alerts on rows, none on no rows; a threshold needs one numeric value and alerts strictly past its line. | [REQ-021](<requirements.md#df-req-021>), [REQ-022](<requirements.md#df-req-022>) | 7: 6 pass, 1 fail |
 
+Rule sources:
+
+- R-023: <code>internal/workspace/watches\_run.go</code> · <code>evalRows</code>
+- R-023: <code>internal/workspace/watches\_run.go</code> · <code>thresholdValue</code>
+- R-023: <code>internal/workspace/watches\_run.go</code> · <code>crossed</code>
+
 ### <a id="df-object-watch"></a>Watch
 
 aggregate · requirements [REQ-020](<requirements.md#df-req-020>)
 
 A watch file as decoded. params are not modelled (a saved query's bound values: at most 20, names ^\[A-Za-z\]\[A-Za-z0-9\_\]\{0,62\}\$, values one line of at most 200 characters).
+
+Sources:
+
+- <code>internal/watches/model.go</code> · <code>Watch</code>
+- <code>internal/watches/decode.go</code> · <code>Validate</code>
 
 | Field | Type | Required | Constraints | schema.org | Description |
 |---|---|---|---|---|---|
@@ -77,6 +101,13 @@ A watch file as decoded. params are not modelled (a saved query's bound values: 
 | <code>below</code> | <code>decimal</code> |  |  |  | when.below |
 | <code>outside</code> | <code>list decimal</code> |  |  |  | when.outside: \[low, high\] |
 
+Field sources:
+
+- <code>name</code>: <code>internal/watches/decode.go</code> · <code>ValidateName</code>
+- <code>description</code>: <code>internal/watches/decode.go</code> · <code>checkLine</code>
+- <code>query</code>: <code>internal/watches/decode.go</code> · <code>validateQueryQuestion</code>
+- <code>metric</code>: <code>internal/watches/decode.go</code> · <code>validateQuestion</code>
+
 #### Rules
 
 | Rule | Severity | Enforcement | Expression | Message | Requirements | Cases |
@@ -84,4 +115,10 @@ A watch file as decoded. params are not modelled (a saved query's bound values: 
 | <a id="df-rule-r-020"></a>R-020 | error | extension | <code>has(self.query) \!= has(self.metric)</code> | A watch asks exactly one question, a saved query or a metric. | [REQ-020](<requirements.md#df-req-020>) | 4: 2 pass, 2 fail |
 | <a id="df-rule-r-021"></a>R-021 | error | extension | <code>\[has(self.rows), has(self.above), has(self.below), has(self.outside) \&\& size(self.outside) \> 0\].filter(x, x).size() == 1</code> | A watch has exactly one condition; an empty outside counts as none. | [REQ-020](<requirements.md#df-req-020>) | 4: 1 pass, 3 fail |
 | <a id="df-rule-r-022"></a>R-022 | error | extension | <code>\!has(self.outside) \|\| size(self.outside) == 0 \|\| (size(self.outside) == 2 \&\& self.outside\[0\] \< self.outside\[1\])</code> | outside is exactly two numbers, low \< high. | [REQ-020](<requirements.md#df-req-020>) | 4: 1 pass, 3 fail |
+
+Rule sources:
+
+- R-020: <code>internal/watches/decode.go</code> · <code>validateQuestion</code>
+- R-021: <code>internal/watches/decode.go</code> · <code>validateCondition</code>
+- R-022: <code>internal/watches/decode.go</code> · <code>validateCondition</code>
 

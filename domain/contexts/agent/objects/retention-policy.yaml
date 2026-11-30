@@ -9,21 +9,27 @@ fields:
   - name: maxAgeHours
     type: integer
     required: true
+    description: The age limit the person set, in hours; 0 or less is unset.
   - name: maxCount
     type: integer
     required: true
+    description: The receipt count limit the person set; 0 or less is unset.
   - name: maxBytes
     type: integer
     required: true
+    description: The size limit the person set, in bytes; 0 or less is unset.
   - name: outAgeHours
     type: integer
     required: true
+    description: The age limit Clamp keeps, in hours.
   - name: outCount
     type: integer
     required: true
+    description: The count limit Clamp keeps.
   - name: outBytes
     type: integer
     required: true
+    description: The size limit Clamp keeps, in bytes.
 rules:
   - id: R-035
     expression: 'outAgeHours == (maxAgeHours <= 0 ? 720 : maxAgeHours < 24 ? 24 : maxAgeHours > 8760 ? 8760 : maxAgeHours)'
@@ -39,6 +45,15 @@ rules:
       - name: under the floor
         expect: pass
         payload: {maxAgeHours: 1, outAgeHours: 24}
+      - name: unset age kept at zero
+        expect: fail
+        payload:
+          maxAgeHours: 0
+          maxBytes: 0
+          maxCount: 0
+          outAgeHours: 0
+          outBytes: 67108864
+          outCount: 20000
   - id: R-039
     expression: 'outCount == (maxCount <= 0 ? 20000 : maxCount < 100 ? 100 : maxCount > 200000 ? 200000 : maxCount)'
     message: An unset count takes 20,000; any count is kept between 100 and 200,000.
@@ -53,6 +68,15 @@ rules:
       - name: under the floor
         expect: pass
         payload: {maxCount: 5, outCount: 100}
+      - name: count past the ceiling kept
+        expect: fail
+        payload:
+          maxAgeHours: 0
+          maxBytes: 0
+          maxCount: 999999
+          outAgeHours: 720
+          outBytes: 67108864
+          outCount: 999999
   - id: R-040
     expression: 'outBytes == (maxBytes <= 0 ? 67108864 : maxBytes < 1048576 ? 1048576 : maxBytes > 1073741824 ? 1073741824 : maxBytes)'
     message: An unset size takes 64 MiB; any size is kept between 1 MiB and 1 GiB.
@@ -67,6 +91,15 @@ rules:
       - name: under the floor
         expect: pass
         payload: {maxBytes: 10, outBytes: 1048576}
+      - name: size under the floor kept
+        expect: fail
+        payload:
+          maxAgeHours: 0
+          maxBytes: 10
+          maxCount: 0
+          outAgeHours: 720
+          outBytes: 10
+          outCount: 20000
 meta: # written by DomainForge; do not edit
   uri: df://com.sandwichlabs.slaw/agent/RetentionPolicy#01M8KXKZ30CW47C3JHTRTFJ3HQ
   fields:

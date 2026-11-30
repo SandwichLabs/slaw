@@ -81,6 +81,15 @@ rules:
           ask: true
           ceilingAsk: "off"
           localAsk: unset
+      - name: personal off overrides a required ask
+        expect: fail
+        payload:
+          ask: false
+          ceilingAsk: "on"
+          ceilingSandbox: ""
+          localAsk: "off"
+          localSandbox: ""
+          sandbox: read-write
 meta: # written by DomainForge; do not edit
   uri: df://com.sandwichlabs.slaw/agent/PolicyResolution#01M8KXKZ30HD1TET4RPPX5H9EQ
   fields:

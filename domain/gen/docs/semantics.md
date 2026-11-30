@@ -8,6 +8,7 @@ The semantic layer's definitions and the inbox of proposals an agent files and a
 
 Sources:
 
+- <code>internal/semantics/proposals/model.go</code> · <code>proposals</code>
 - docs/reference/semantics.md
 
 ## Objects
@@ -15,7 +16,7 @@ Sources:
 | Object | Kind | Description |
 |---|---|---|
 | [ProposalAccepted](<#df-object-proposal-accepted>) | event | A person accepts an open proposal, with what Show read at that moment. |
-| [ProposalRejected](<#df-object-proposal-rejected>) | event |  |
+| [ProposalRejected](<#df-object-proposal-rejected>) | event | A person rejects an open proposal; nothing under semantics/ is written. |
 | [Proposal](<#df-object-proposal>) | aggregate | One suggested definition, a file in .slaw-local/proposals/\<id\>.yaml. |
 
 ### <a id="df-object-proposal-accepted"></a>ProposalAccepted
@@ -38,6 +39,8 @@ A person accepts an open proposal, with what Show read at that moment.
 
 event
 
+A person rejects an open proposal; nothing under semantics/ is written.
+
 | Field | Type | Required | Constraints | schema.org | Description |
 |---|---|---|---|---|---|
 | <code>decidedAt</code> | <code>string</code> | yes | min length 1 |  |  |
@@ -48,6 +51,10 @@ aggregate · requirements [REQ-001](<requirements.md#df-req-001>), [REQ-002](<re
 
 One suggested definition, a file in .slaw-local/proposals/\<id\>.yaml.
 
+Sources:
+
+- <code>internal/semantics/proposals/model.go</code> · <code>Proposal</code>
+
 | Field | Type | Required | Constraints | schema.org | Description |
 |---|---|---|---|---|---|
 | <code>id</code> | <code>string</code> | identity | pattern <code>^\[0-9\]\{8\}T\[0-9\]\{6\}Z-(entity\|metric\|join\|glossary)-\[a-z\_\]\[a-z0-9\_\]\{0,62\}-\[0-9a-f\]\{4\}\$</code> |  |  |
@@ -55,17 +62,32 @@ One suggested definition, a file in .slaw-local/proposals/\<id\>.yaml.
 | <code>kind</code> | <code>string</code> | yes | one of <code>entity</code>, <code>metric</code>, <code>join</code>, <code>glossary</code> |  |  |
 | <code>name</code> | <code>string</code> | yes | pattern <code>^\[a-z\_\]\[a-z0-9\_\]\{0,62\}\$</code> |  |  |
 | <code>status</code> | <code>string</code> | yes | one of <code>open</code>, <code>accepted</code>, <code>rejected</code> |  |  |
-| <code>proposed\_at</code> | <code>string</code> | yes |  |  |  |
+| <code>proposed\_at</code> | <code>string</code> | yes |  |  | RFC 3339 time the proposal was filed. |
 | <code>proposed\_by</code> | <code>string</code> | yes | one of <code>agent</code>, <code>person</code> |  |  |
-| <code>rationale</code> | <code>string</code> | yes | min length 1; max length 2000; pattern <code>\\S</code> |  | Required means not blank (strings.TrimSpace); the first model said min\_length 1 and let "   " through, which the agreement test caught. |
+| <code>rationale</code> | <code>string</code> | yes | min length 1; max length 2000; pattern <code>\\S</code> |  | Why the definition is proposed; required and not blank (strings.TrimSpace), at most 2,000 characters. |
 | <code>replaces\_rev</code> | <code>string</code> | yes | max length 128 |  | The revision of the file this replaces when it was proposed; empty for a new file. |
 | <code>decided\_at</code> | <code>string</code> | yes |  |  | RFC 3339 time of the decision; empty while open. |
+
+Field sources:
+
+- <code>id</code>: <code>internal/semantics/proposals/model.go</code> · <code>idRE</code>
+- <code>version</code>: <code>internal/semantics/proposals/model.go</code> · <code>Version</code>
+- <code>kind</code>: <code>internal/semantics/proposals/model.go</code> · <code>Kinds</code>
+- <code>name</code>: <code>internal/connname/connname.go</code> · <code>Valid</code>
+- <code>status</code>: <code>internal/semantics/proposals/model.go</code> · <code>StatusOpen</code>
+- <code>proposed\_by</code>: <code>internal/semantics/proposals/model.go</code> · <code>ByAgent</code>
+- <code>rationale</code>: <code>internal/semantics/proposals/model.go</code> · <code>MaxRationale</code>
+- <code>rationale</code>: <code>internal/semantics/proposals/model.go</code> · <code>checkText</code>
 
 #### <a id="df-machine-proposal-lifecycle"></a>Machine lifecycle
 
 Status field <code>status</code>.
 
 A proposal waits open until a person accepts or rejects it, once.
+
+Sources:
+
+- <code>internal/semantics/proposals/model.go</code> · <code>checkStatus</code>
 
 ```mermaid
 stateDiagram-v2
@@ -81,14 +103,21 @@ stateDiagram-v2
 
 | State | Initial | Terminal | Description |
 |---|---|---|---|
-| Open | yes |  |  |
-| Accepted |  | yes |  |
-| Rejected |  | yes |  |
+| Open | yes |  | Waiting in the inbox; decided\_at is empty. |
+| Accepted |  | yes | The definition was written (or already read as proposed) and the proposal marked. |
+| Rejected |  | yes | Declined by a person; nothing was written. |
 
 | From | To | Event | Command | Guard | Effects | Actions | Description |
 |---|---|---|---|---|---|---|---|
 | Open | Accepted | [ProposalAccepted](<#df-object-proposal-accepted>) | <code>accept</code> | <code>event.shownRev \!= '' \&\& event.shownRev == event.currentPin \&\& ((event.targetExists \&\& event.targetReadsAsProposed) \|\| \!((event.targetExists \&\& replaces\_rev == '') \|\| (event.targetExists \&\& event.targetRev \!= replaces\_rev) \|\| (\!event.targetExists \&\& replaces\_rev \!= '')) \|\| event.overwrite)</code> | <code>decided\_at = event.decidedAt</code> |  | The pin must be given and match; then a target that already reads as proposed is only marked, else a stale target needs overwrite. |
 | Open | Rejected | [ProposalRejected](<#df-object-proposal-rejected>) | <code>reject</code> |  | <code>decided\_at = event.decidedAt</code> |  |  |
+
+Transition sources:
+
+- Open → Accepted: <code>internal/semantics/proposals/accept.go</code> · <code>Accept</code>
+- Open → Accepted: <code>internal/semantics/proposals/accept.go</code> · <code>Preview.markStale</code>
+- Open → Rejected: <code>internal/semantics/proposals/accept.go</code> · <code>Reject</code>
+- Open → Rejected: <code>internal/semantics/proposals/store.go</code> · <code>core.Decide</code>
 
 #### Rules
 
@@ -96,6 +125,11 @@ stateDiagram-v2
 |---|---|---|---|---|---|---|
 | <a id="df-rule-r-001"></a>R-001 | error | extension | <code>status == 'open' ? decided\_at == '' : decided\_at \!= ''</code> | An open proposal has no decided\_at; a decided one has one. | [REQ-004](<requirements.md#df-req-004>) | 4: 2 pass, 2 fail |
 | <a id="df-rule-r-002"></a>R-002 | error | extension | <code>id.contains('-' + kind + '-' + name + '-')</code> | The name and kind match the id. |  | 3: 1 pass, 2 fail |
+
+Rule sources:
+
+- R-001: <code>internal/semantics/proposals/model.go</code> · <code>checkStatus</code>
+- R-002: <code>internal/semantics/proposals/model.go</code> · <code>Validate</code>
 
 ## Flows
 
@@ -135,4 +169,8 @@ Failure paths:
 
 - <code>AcceptProposal</code>: The target changed, was created or was deleted since the proposal, and overwrite is off; compensation: Nothing is written; StaleError; the proposal stays open
 - <code>AcceptProposal</code>: The pin is empty or no longer matches; compensation: Nothing is written or marked; ChangedAgainError; the proposal stays open
+
+Step sources:
+
+- <code>AcceptProposal</code>: <code>internal/semantics/proposals/accept.go</code> · <code>Accept</code>
 

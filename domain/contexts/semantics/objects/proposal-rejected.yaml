@@ -1,5 +1,6 @@
 name: ProposalRejected
 kind: event
+description: A person rejects an open proposal; nothing under semantics/ is written.
 fields:
   - name: decidedAt
     type: string

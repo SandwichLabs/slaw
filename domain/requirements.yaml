@@ -48,7 +48,7 @@ requirements:
   - id: REQ-013
     title: Only a person decides trust
     status: accepted
-    body: No agent tool or MCP method shall allow, deny or revoke a view, page or .env.
+    body: No agent tool or MCP method shall allow, deny or revoke a view, page or .env. The model does not check this, because it is the absence of a tool, which a lifecycle cannot express; TrustDecision links here so the requirement is traced. TestNoToolCanAllowAView guards it for views; nothing like it guards a .env.
     sources:
       - path: internal/agents/artifact_script_test.go
         symbol: TestNoToolCanAllowAView

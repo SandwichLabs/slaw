@@ -66,6 +66,15 @@ rules:
           outcome: refused
           readOnly: true
           system: false
+      - name: non-local write runs unasked
+        expect: fail
+        payload:
+          askBeforeChanges: false
+          exempt: false
+          local: false
+          outcome: runs
+          readOnly: false
+          system: false
 meta: # written by DomainForge; do not edit
   uri: df://com.sandwichlabs.slaw/agent/WriteGate#01M8KXKZ30N0RBDGAYXCE0RJSZ
   fields:

@@ -16,17 +16,33 @@ Sources:
 
 The token over the target's revision and the proposal file's revision that pins an accept to the version the person was shown.
 
+Sources:
+
+- <code>internal/semantics/proposals/accept.go</code> · <code>shownToken</code>
+
 ## <a id="df-term-stale"></a>Stale
 
 A proposal whose target file was created, changed or deleted since the proposal was made against replaces\_rev.
+
+Sources:
+
+- <code>internal/semantics/proposals/accept.go</code> · <code>Preview.markStale</code>
 
 ## <a id="df-term-trust-decision"></a>TrustDecision
 
 A person's allow or deny of content someone else wrote (a workspace .env, a script view, an HTML page), kept per person in the config directory, never in the workspace or a bundle.
 
+Sources:
+
+- <code>internal/trustfile/trustfile.go</code> · <code>Decisions</code>
+
 ## <a id="df-term-changed"></a>Changed
 
 The reported state of content allowed with one hash whose current hash is another; the allow no longer applies.
+
+Sources:
+
+- <code>internal/trustfile/trustfile.go</code> · <code>StateChanged</code>
 
 ## <a id="df-term-watch"></a>Watch
 
@@ -40,17 +56,26 @@ Sources:
 
 One check of one watch, ending ok, alert or error, appended to the machine-local history without its rows.
 
+Sources:
+
+- <code>internal/workspace/watches\_run.go</code> · <code>WatchResult</code>
+
 ## <a id="df-term-tier"></a>Tier
 
 The agent's sandbox: read-only, read-write or full. A committed slaw.yaml sets a ceiling; each person picks up to it; an unknown value is read-only.
 
 Sources:
 
+- <code>internal/sandbox/sandbox.go</code> · <code>Mode</code>
 - docs/reference/agent-policy.md
 
 ## <a id="df-term-approval"></a>Approval
 
 One write waiting for the person's OK in Studio; it ends approved, declined, expired (5 minutes) or cancelled.
+
+Sources:
+
+- <code>internal/agents/approval.go</code> · <code>ApprovalQueue</code>
 
 ## <a id="df-term-receipt"></a>Receipt
 

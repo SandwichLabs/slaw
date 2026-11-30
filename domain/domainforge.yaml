@@ -20,3 +20,5 @@ gen:
       strict: true
   docs:
     enabled: true
+    settings:
+      source_keys: ref,url,path,symbol

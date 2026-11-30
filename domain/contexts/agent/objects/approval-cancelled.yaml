@@ -1,4 +1,5 @@
 name: ApprovalCancelled
 kind: event
+description: CancelAll (workspace open, close or switch) or the turn's own cancel.
 meta: # written by DomainForge; do not edit
   uri: df://com.sandwichlabs.slaw/agent/ApprovalCancelled#01M8KXKZ30GAWP6BFP2K75CZ84

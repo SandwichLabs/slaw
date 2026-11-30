@@ -59,6 +59,15 @@ rules:
           receiptSession: ""
           returned: false
           session: c1
+      - name: another session reads it
+        expect: fail
+        payload:
+          actor: agent
+          found: true
+          idValid: true
+          receiptSession: conv-1
+          returned: true
+          session: conv-2
 meta: # written by DomainForge; do not edit
   uri: df://com.sandwichlabs.slaw/agent/ReceiptRead#01M8KXKZ30R6G79S8YX09EHQP5
   fields:

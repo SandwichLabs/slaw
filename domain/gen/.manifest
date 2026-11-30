@@ -10,37 +10,37 @@
     {
       "path": "gen/docs/agent.md",
       "target": "docs",
-      "sha256": "40bc56e8ee13c73d6ea94ab5d866e323cfdb559a9154bbc4a092c7ecbf2f941e"
+      "sha256": "691d75d30f97ebb6f1e6a280b3802064ffd22a6b972c048eb3c30385eae3321e"
     },
     {
       "path": "gen/docs/glossary.md",
       "target": "docs",
-      "sha256": "b9e11b1084f4aa5d662967511576be76e89a8c89e5339def172af02f76d701d3"
+      "sha256": "03cf9e01fda2407b192bd513497ae4149835d3637204daab2c562e3245dba99a"
     },
     {
       "path": "gen/docs/requirements.md",
       "target": "docs",
-      "sha256": "04d401cb22a3f70c1d68edd58a2c41907f1ce4ddac4864343b735866da6a1b6d"
+      "sha256": "5d4c2dbe02af1e018d797b9d583c149b03afcd914659ab3b16b9496b8d186ec1"
     },
     {
       "path": "gen/docs/semantics.md",
       "target": "docs",
-      "sha256": "112b5a799bd5595f69fe42375769cb3b1da20d7071649864a943379fbc39f7fa"
+      "sha256": "d42a3046ac5c70e4bec1d111ea03df648e2a768ce113601170055f0b94093f60"
     },
     {
       "path": "gen/docs/trust.md",
       "target": "docs",
-      "sha256": "3bb86381f3a37559e079ccbee40aa2976c6ef32cc6c82f1e0e1e65ad9a298cd9"
+      "sha256": "db21ef9d374799663fd89b2b577e3cbd49908b1b91642fb7912a9655f64efc30"
     },
     {
       "path": "gen/docs/watches.md",
       "target": "docs",
-      "sha256": "0644784df14d548f9ef31fde6eda72da51fc608e456c651885942a30c30ded42"
+      "sha256": "dda3647847008ca1112d51f5c569369a28a3f8cca89699d0e7b40f34804b9ba8"
     },
     {
       "path": "gen/eval/bundle.json",
       "target": "eval",
-      "sha256": "e05e93f895d4b1f09aa86f0f78db81e9e4d99434527e5aec0656fe29f4f09279"
+      "sha256": "c0b71927dd5bd2375101732a86bda6392aceae63685e38719d5544a2a26c430f"
     },
     {
       "path": "gen/eval/go/bundle.go",
@@ -50,7 +50,7 @@
     {
       "path": "gen/eval/go/bundle.json",
       "target": "eval",
-      "sha256": "e05e93f895d4b1f09aa86f0f78db81e9e4d99434527e5aec0656fe29f4f09279"
+      "sha256": "c0b71927dd5bd2375101732a86bda6392aceae63685e38719d5544a2a26c430f"
     },
     {
       "path": "gen/eval/go/comp.go",

@@ -6,13 +6,17 @@ A bounded context of [Slaw](<README.md>).
 
 A person's decisions about content someone else wrote, keyed by path (allow also by hash), in dotenv.json and views.json.
 
+Sources:
+
+- <code>internal/trustfile/trustfile.go</code> · <code>trustfile</code>
+
 ## Objects
 
 | Object | Kind | Description |
 |---|---|---|
 | [ContentAllowed](<#df-object-content-allowed>) | event |  |
-| [ContentDenied](<#df-object-content-denied>) | event |  |
-| [DecisionRevoked](<#df-object-decision-revoked>) | event |  |
+| [ContentDenied](<#df-object-content-denied>) | event | A person denies the path; the deny holds whatever the content becomes. |
+| [DecisionRevoked](<#df-object-decision-revoked>) | event | A person removes the path's entry, allow or deny. |
 | [TrustDecision](<#df-object-trust-decision>) | aggregate | One path's entry in a decision file, and what the wrappers (dotenv, artifact views) put in front of it. |
 | [TrustReading](<#df-object-trust-reading>) | value\_object | One question to a decision store, where a path stands for content with a hash, and the state it reported. |
 
@@ -29,15 +33,23 @@ event
 
 event
 
+A person denies the path; the deny holds whatever the content becomes.
+
 ### <a id="df-object-decision-revoked"></a>DecisionRevoked
 
 event
 
+A person removes the path's entry, allow or deny.
+
 ### <a id="df-object-trust-decision"></a>TrustDecision
 
-aggregate · requirements [REQ-010](<requirements.md#df-req-010>), [REQ-011](<requirements.md#df-req-011>), [REQ-012](<requirements.md#df-req-012>)
+aggregate · requirements [REQ-010](<requirements.md#df-req-010>), [REQ-011](<requirements.md#df-req-011>), [REQ-012](<requirements.md#df-req-012>), [REQ-013](<requirements.md#df-req-013>)
 
 One path's entry in a decision file, and what the wrappers (dotenv, artifact views) put in front of it.
+
+Sources:
+
+- <code>internal/trustfile/trustfile.go</code> · <code>decision</code>
 
 | Field | Type | Required | Constraints | schema.org | Description |
 |---|---|---|---|---|---|
@@ -51,6 +63,10 @@ One path's entry in a decision file, and what the wrappers (dotenv, artifact vie
 Status field <code>decision</code>.
 
 No entry, an allow of one hash, or a deny; every decision can be replaced or revoked.
+
+Sources:
+
+- <code>internal/trustfile/trustfile.go</code> · <code>Decisions.set</code>
 
 ```mermaid
 stateDiagram-v2
@@ -71,9 +87,9 @@ stateDiagram-v2
 
 | State | Initial | Terminal | Description |
 |---|---|---|---|
-| Undecided | yes |  |  |
-| Allowed |  |  |  |
-| Denied |  |  |  |
+| Undecided | yes |  | No entry for the path: the content is asked about, never loaded or run. |
+| Allowed |  |  | Allowed for one hash; content with any other hash reads as changed. |
+| Denied |  |  | Denied by path, whatever the content's hash. |
 
 | From | To | Event | Command | Guard | Effects | Actions | Description |
 |---|---|---|---|---|---|---|---|
@@ -87,11 +103,38 @@ stateDiagram-v2
 | Denied | Undecided | [DecisionRevoked](<#df-object-decision-revoked>) | <code>revoke</code> |  | <code>sha256 = ''</code> |  |  |
 | Undecided | Undecided | [DecisionRevoked](<#df-object-decision-revoked>) | <code>revoke</code> |  | <code>sha256 = ''</code> |  |  |
 
+Transition sources:
+
+- Undecided → Allowed: <code>internal/workspace/dotenv.go</code> · <code>workspace.AllowDotEnv</code>
+- Undecided → Allowed: <code>internal/dotenv/decisions.go</code> · <code>Decisions.Allow</code>
+- Undecided → Allowed: <code>internal/trustfile/trustfile.go</code> · <code>Decisions.AllowIfNote</code>
+- Undecided → Allowed: <code>internal/workspace/artifact\_view.go</code> · <code>workspace.AllowArtifactViewCtx</code>
+- Allowed → Allowed: <code>internal/workspace/dotenv.go</code> · <code>workspace.AllowDotEnv</code>
+- Allowed → Allowed: <code>internal/dotenv/decisions.go</code> · <code>Decisions.Allow</code>
+- Allowed → Allowed: <code>internal/trustfile/trustfile.go</code> · <code>Decisions.AllowIfNote</code>
+- Allowed → Allowed: <code>internal/workspace/artifact\_view.go</code> · <code>workspace.AllowArtifactViewCtx</code>
+- Denied → Allowed: <code>internal/workspace/dotenv.go</code> · <code>workspace.AllowDotEnv</code>
+- Denied → Allowed: <code>internal/dotenv/decisions.go</code> · <code>Decisions.Allow</code>
+- Denied → Allowed: <code>internal/trustfile/trustfile.go</code> · <code>Decisions.AllowIfNote</code>
+- Denied → Allowed: <code>internal/workspace/artifact\_view.go</code> · <code>workspace.AllowArtifactViewCtx</code>
+- Undecided → Denied: <code>internal/trustfile/trustfile.go</code> · <code>Decisions.Deny</code>
+- Allowed → Denied: <code>internal/trustfile/trustfile.go</code> · <code>Decisions.Deny</code>
+- Denied → Denied: <code>internal/trustfile/trustfile.go</code> · <code>Decisions.Deny</code>
+- Allowed → Undecided: <code>internal/trustfile/trustfile.go</code> · <code>Decisions.Revoke</code>
+- Denied → Undecided: <code>internal/trustfile/trustfile.go</code> · <code>Decisions.Revoke</code>
+- Undecided → Undecided: <code>internal/trustfile/trustfile.go</code> · <code>Decisions.Revoke</code>
+
 ### <a id="df-object-trust-reading"></a>TrustReading
 
 value\_object
 
 One question to a decision store, where a path stands for content with a hash, and the state it reported.
+
+Sources:
+
+- <code>internal/trustfile/trustfile.go</code> · <code>Decisions.State</code>
+- <code>internal/dotenv/decisions.go</code> · <code>Decisions.State</code>
+- <code>internal/workspace/artifact\_view.go</code> · <code>workspace.ArtifactViewStateCtx</code>
 
 | Field | Type | Required | Constraints | schema.org | Description |
 |---|---|---|---|---|---|
@@ -113,6 +156,11 @@ One question to a decision store, where a path stands for content with a hash, a
 Requirements [REQ-012](<requirements.md#df-req-012>)
 
 A person reads a script view or HTML page (slaw artifact view status, or Studio's prompt) and allows the hash they were shown; the store re-reads the view under its lock and refuses if it changed.
+
+Sources:
+
+- <code>internal/workspace/artifact\_view.go</code> · <code>workspace.AllowArtifactViewCtx</code>
+- <code>cmd/artifact\_view.go</code> · <code>confirmViewAllow</code>
 
 | Instance | Aggregate | Start | With | Shared |
 |---|---|---|---|---|
@@ -136,4 +184,8 @@ sequenceDiagram
 Failure paths:
 
 - <code>AllowShownView</code>: The view changed since it was shown, or there is no usable view; compensation: ErrViewChanged (or ErrNoScriptView); nothing is saved and the decision stays as it was
+
+Step sources:
+
+- <code>AllowShownView</code>: <code>internal/trustfile/trustfile.go</code> · <code>Decisions.AllowIfNote</code>
 
