@@ -4,24 +4,24 @@
 
 The requirements of [Slaw](<README.md>).
 
-| ID | Title | Status | External ID |
-|---|---|---|---|
-| [REQ-001](<#df-req-001>) | Only a person decides a proposal | accepted |  |
-| [REQ-002](<#df-req-002>) | An accept is pinned to what was shown | accepted |  |
-| [REQ-003](<#df-req-003>) | A stale proposal is not accepted blind | accepted |  |
-| [REQ-004](<#df-req-004>) | A decided proposal stays decided | accepted |  |
-| [REQ-010](<#df-req-010>) | Allow is keyed by path and content hash | accepted |  |
-| [REQ-011](<#df-req-011>) | A deny is by path and survives edits | accepted |  |
-| [REQ-012](<#df-req-012>) | A view is allowed only as shown | accepted |  |
-| [REQ-013](<#df-req-013>) | Only a person decides trust | accepted |  |
-| [REQ-020](<#df-req-020>) | A watch asks exactly one question under exactly one condition | accepted |  |
-| [REQ-021](<#df-req-021>) | A threshold is crossed strictly | accepted |  |
-| [REQ-022](<#df-req-022>) | A threshold needs one number | accepted |  |
-| [REQ-023](<#df-req-023>) | The exit code says the worst outcome | accepted |  |
-| [REQ-030](<#df-req-030>) | A committed setting only tightens | accepted |  |
-| [REQ-031](<#df-req-031>) | A write needs the tier, a writable connection and the person | accepted |  |
-| [REQ-032](<#df-req-032>) | A receipt is the session's own | accepted |  |
-| [REQ-033](<#df-req-033>) | Retention stays inside its floors and ceilings | accepted |  |
+| ID | Title | Status |
+|---|---|---|
+| [REQ-001](<#df-req-001>) | Only a person decides a proposal | accepted |
+| [REQ-002](<#df-req-002>) | An accept is pinned to what was shown | accepted |
+| [REQ-003](<#df-req-003>) | A stale proposal is not accepted blind | accepted |
+| [REQ-004](<#df-req-004>) | A decided proposal stays decided | accepted |
+| [REQ-010](<#df-req-010>) | Allow is keyed by path and content hash | accepted |
+| [REQ-011](<#df-req-011>) | A deny is by path and survives edits | accepted |
+| [REQ-012](<#df-req-012>) | A view is allowed only as shown | accepted |
+| [REQ-013](<#df-req-013>) | Only a person decides trust | accepted |
+| [REQ-020](<#df-req-020>) | A watch asks exactly one question under exactly one condition | accepted |
+| [REQ-021](<#df-req-021>) | A threshold is crossed strictly | accepted |
+| [REQ-022](<#df-req-022>) | A threshold needs one number | accepted |
+| [REQ-023](<#df-req-023>) | The exit code says the worst outcome | accepted |
+| [REQ-030](<#df-req-030>) | A committed setting only tightens | accepted |
+| [REQ-031](<#df-req-031>) | A write needs the tier, a writable connection and the person | accepted |
+| [REQ-032](<#df-req-032>) | A receipt is the session's own | accepted |
+| [REQ-033](<#df-req-033>) | Retention stays inside its floors and ceilings | accepted |
 
 ## <a id="df-req-001"></a>REQ-001 Only a person decides a proposal
 

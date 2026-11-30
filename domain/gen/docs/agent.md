@@ -63,10 +63,10 @@ Sources:
 
 - <code>internal/agents/approval.go</code> · <code>ApprovalQueue.Wait</code>
 
-| Field | Type | Required | Constraints | schema.org | Description |
-|---|---|---|---|---|---|
-| <code>id</code> | <code>string</code> | identity |  |  |  |
-| <code>status</code> | <code>string</code> | yes | one of <code>pending</code>, <code>approved</code>, <code>declined</code>, <code>expired</code>, <code>cancelled</code> |  |  |
+| Field | Type | Required | Constraints |
+|---|---|---|---|
+| <code>id</code> | <code>string</code> | identity |  |
+| <code>status</code> | <code>string</code> | yes | one of <code>pending</code>, <code>approved</code>, <code>declined</code>, <code>expired</code>, <code>cancelled</code> |
 
 #### <a id="df-machine-approval-lifecycle"></a>Machine lifecycle
 
@@ -100,12 +100,12 @@ stateDiagram-v2
 | Expired |  | yes | No answer before the deadline; nothing ran. |
 | Cancelled |  | yes | The turn stopped or the workspace closed; nothing ran. |
 
-| From | To | Event | Command | Guard | Effects | Actions | Description |
-|---|---|---|---|---|---|---|---|
-| Pending | Expired | [ApprovalTimedOut](<#df-object-approval-timed-out>) | <code>expire</code> |  |  |  | The context's deadline (5 minutes in Studio). |
-| Pending | Cancelled | [ApprovalCancelled](<#df-object-approval-cancelled>) | <code>cancel</code> |  |  |  | CancelAll (workspace open, close or switch) or the turn's own cancel. |
-| Pending | Approved | [ApprovalGranted](<#df-object-approval-granted>) | <code>approve</code> |  |  |  |  |
-| Pending | Declined | [ApprovalDeclined](<#df-object-approval-declined>) | <code>decline</code> |  |  |  |  |
+| From | To | Event | Command | Description |
+|---|---|---|---|---|
+| Pending | Expired | [ApprovalTimedOut](<#df-object-approval-timed-out>) | <code>expire</code> | The context's deadline (5 minutes in Studio). |
+| Pending | Cancelled | [ApprovalCancelled](<#df-object-approval-cancelled>) | <code>cancel</code> | CancelAll (workspace open, close or switch) or the turn's own cancel. |
+| Pending | Approved | [ApprovalGranted](<#df-object-approval-granted>) | <code>approve</code> |  |
+| Pending | Declined | [ApprovalDeclined](<#df-object-approval-declined>) | <code>decline</code> |  |
 
 Transition sources:
 
@@ -123,17 +123,17 @@ Sources:
 
 - <code>internal/receipts/run.go</code> · <code>Facts.Mintable</code>
 
-| Field | Type | Required | Constraints | schema.org | Description |
-|---|---|---|---|---|---|
-| <code>executed</code> | <code>boolean</code> | yes |  |  | The executed text is known. |
-| <code>stmt</code> | <code>string</code> | yes | one of <code>select</code>, <code>explain</code>, <code>other</code>, <code>unknown</code> |  |  |
-| <code>mintable</code> | <code>boolean</code> | yes |  |  | The run mints a receipt (Run.Mintable). |
+| Field | Type | Required | Constraints | Description |
+|---|---|---|---|---|
+| <code>executed</code> | <code>boolean</code> | yes |  | The executed text is known. |
+| <code>stmt</code> | <code>string</code> | yes | one of <code>select</code>, <code>explain</code>, <code>other</code>, <code>unknown</code> |  |
+| <code>mintable</code> | <code>boolean</code> | yes |  | The run mints a receipt (Run.Mintable). |
 
 #### Rules
 
-| Rule | Severity | Enforcement | Expression | Message | Requirements | Cases |
-|---|---|---|---|---|---|---|
-| <a id="df-rule-r-037"></a>R-037 | error | extension | <code>mintable == (executed \&\& stmt in \['select', 'explain'\])</code> | Only a single SELECT or EXPLAIN that ran mints a receipt. |  | 3: 2 pass, 1 fail |
+| Rule | Severity | Enforcement | Expression | Message | Cases |
+|---|---|---|---|---|---|
+| <a id="df-rule-r-037"></a>R-037 | error | extension | <code>mintable == (executed \&\& stmt in \['select', 'explain'\])</code> | Only a single SELECT or EXPLAIN that ran mints a receipt. | 3: 2 pass, 1 fail |
 
 ### <a id="df-object-param-kept"></a>ParamKept
 
@@ -145,21 +145,21 @@ Sources:
 
 - <code>internal/receipts/policy.go</code> · <code>Policy.ApplyParams</code>
 
-| Field | Type | Required | Constraints | schema.org | Description |
-|---|---|---|---|---|---|
-| <code>keepParams</code> | <code>boolean</code> | yes |  |  | The person's Keep parameter values setting (Policy.KeepParams). |
-| <code>inWithheld</code> | <code>boolean</code> | yes |  |  | The value came in withheld: the run never had it to keep. |
-| <code>inTruncated</code> | <code>boolean</code> | yes |  |  | The value came in already cut short. |
-| <code>valueBytes</code> | <code>integer</code> | yes | min 0 |  | The value's length in bytes as given. |
-| <code>outBytes</code> | <code>integer</code> | yes | min 0 |  | The kept value's length in bytes; 0 when nothing is kept. |
-| <code>outTruncated</code> | <code>boolean</code> | yes |  |  | The kept value is marked truncated: it came in cut, or ApplyParams cut it to 256 bytes. |
-| <code>outWithheld</code> | <code>boolean</code> | yes |  |  | The kept value is marked withheld. |
+| Field | Type | Required | Constraints | Description |
+|---|---|---|---|---|
+| <code>keepParams</code> | <code>boolean</code> | yes |  | The person's Keep parameter values setting (Policy.KeepParams). |
+| <code>inWithheld</code> | <code>boolean</code> | yes |  | The value came in withheld: the run never had it to keep. |
+| <code>inTruncated</code> | <code>boolean</code> | yes |  | The value came in already cut short. |
+| <code>valueBytes</code> | <code>integer</code> | yes | min 0 | The value's length in bytes as given. |
+| <code>outBytes</code> | <code>integer</code> | yes | min 0 | The kept value's length in bytes; 0 when nothing is kept. |
+| <code>outTruncated</code> | <code>boolean</code> | yes |  | The kept value is marked truncated: it came in cut, or ApplyParams cut it to 256 bytes. |
+| <code>outWithheld</code> | <code>boolean</code> | yes |  | The kept value is marked withheld. |
 
 #### Rules
 
-| Rule | Severity | Enforcement | Expression | Message | Requirements | Cases |
-|---|---|---|---|---|---|---|
-| <a id="df-rule-r-036"></a>R-036 | error | extension | <code>\!keepParams ? (outBytes == 0 \&\& \!outTruncated \&\& \!outWithheld) : inWithheld ? (outWithheld \&\& outBytes == 0 \&\& \!outTruncated) : \!outWithheld \&\& (valueBytes \<= 256 ? (outBytes == valueBytes \&\& outTruncated == inTruncated) : (outBytes \<= 256 \&\& outBytes \>= 253 \&\& outTruncated))</code> | With params off a value is dropped; a withheld value stays withheld; else a value is cut to at most 256 bytes on a character boundary and marked truncated. |  | 3: 2 pass, 1 fail |
+| Rule | Severity | Enforcement | Expression | Message | Cases |
+|---|---|---|---|---|---|
+| <a id="df-rule-r-036"></a>R-036 | error | extension | <code>\!keepParams ? (outBytes == 0 \&\& \!outTruncated \&\& \!outWithheld) : inWithheld ? (outWithheld \&\& outBytes == 0 \&\& \!outTruncated) : \!outWithheld \&\& (valueBytes \<= 256 ? (outBytes == valueBytes \&\& outTruncated == inTruncated) : (outBytes \<= 256 \&\& outBytes \>= 253 \&\& outTruncated))</code> | With params off a value is dropped; a withheld value stays withheld; else a value is cut to at most 256 bytes on a character boundary and marked truncated. | 3: 2 pass, 1 fail |
 
 ### <a id="df-object-policy-resolution"></a>PolicyResolution
 
@@ -171,14 +171,14 @@ Sources:
 
 - <code>internal/workspace/policy.go</code> · <code>EffectivePolicy</code>
 
-| Field | Type | Required | Constraints | schema.org | Description |
-|---|---|---|---|---|---|
-| <code>ceilingSandbox</code> | <code>string</code> | yes |  |  | slaw.yaml's sandbox; empty is no limit; any text, so unknown values are covered. |
-| <code>ceilingAsk</code> | <code>string</code> | yes | one of <code>unset</code>, <code>on</code>, <code>off</code> |  |  |
-| <code>localSandbox</code> | <code>string</code> | yes |  |  | The person's tier; empty is unset (read-write). |
-| <code>localAsk</code> | <code>string</code> | yes | one of <code>unset</code>, <code>on</code>, <code>off</code> |  |  |
-| <code>sandbox</code> | <code>string</code> | yes |  |  |  |
-| <code>ask</code> | <code>boolean</code> | yes |  |  |  |
+| Field | Type | Required | Constraints | Description |
+|---|---|---|---|---|
+| <code>ceilingSandbox</code> | <code>string</code> | yes |  | slaw.yaml's sandbox; empty is no limit; any text, so unknown values are covered. |
+| <code>ceilingAsk</code> | <code>string</code> | yes | one of <code>unset</code>, <code>on</code>, <code>off</code> |  |
+| <code>localSandbox</code> | <code>string</code> | yes |  | The person's tier; empty is unset (read-write). |
+| <code>localAsk</code> | <code>string</code> | yes | one of <code>unset</code>, <code>on</code>, <code>off</code> |  |
+| <code>sandbox</code> | <code>string</code> | yes |  |  |
+| <code>ask</code> | <code>boolean</code> | yes |  |  |
 
 #### Rules
 
@@ -202,14 +202,14 @@ Sources:
 
 - <code>internal/agents/receipts.go</code> · <code>Handler.handleGetReceipt</code>
 
-| Field | Type | Required | Constraints | schema.org | Description |
-|---|---|---|---|---|---|
-| <code>session</code> | <code>string</code> | yes |  |  | The agent session on the context; empty when there is none. |
-| <code>idValid</code> | <code>boolean</code> | yes |  |  |  |
-| <code>found</code> | <code>boolean</code> | yes |  |  |  |
-| <code>actor</code> | <code>string</code> | yes | one of <code>agent</code>, <code>person</code>, <code>none</code> |  |  |
-| <code>receiptSession</code> | <code>string</code> | yes |  |  |  |
-| <code>returned</code> | <code>boolean</code> | yes |  |  |  |
+| Field | Type | Required | Constraints | Description |
+|---|---|---|---|---|
+| <code>session</code> | <code>string</code> | yes |  | The agent session on the context; empty when there is none. |
+| <code>idValid</code> | <code>boolean</code> | yes |  |  |
+| <code>found</code> | <code>boolean</code> | yes |  |  |
+| <code>actor</code> | <code>string</code> | yes | one of <code>agent</code>, <code>person</code>, <code>none</code> |  |
+| <code>receiptSession</code> | <code>string</code> | yes |  |  |
+| <code>returned</code> | <code>boolean</code> | yes |  |  |
 
 #### Rules
 
@@ -227,14 +227,14 @@ Sources:
 
 - <code>internal/receipts/policy.go</code> · <code>Policy.Clamp</code>
 
-| Field | Type | Required | Constraints | schema.org | Description |
-|---|---|---|---|---|---|
-| <code>maxAgeHours</code> | <code>integer</code> | yes |  |  | The age limit the person set, in hours; 0 or less is unset. |
-| <code>maxCount</code> | <code>integer</code> | yes |  |  | The receipt count limit the person set; 0 or less is unset. |
-| <code>maxBytes</code> | <code>integer</code> | yes |  |  | The size limit the person set, in bytes; 0 or less is unset. |
-| <code>outAgeHours</code> | <code>integer</code> | yes |  |  | The age limit Clamp keeps, in hours. |
-| <code>outCount</code> | <code>integer</code> | yes |  |  | The count limit Clamp keeps. |
-| <code>outBytes</code> | <code>integer</code> | yes |  |  | The size limit Clamp keeps, in bytes. |
+| Field | Type | Required | Description |
+|---|---|---|---|
+| <code>maxAgeHours</code> | <code>integer</code> | yes | The age limit the person set, in hours; 0 or less is unset. |
+| <code>maxCount</code> | <code>integer</code> | yes | The receipt count limit the person set; 0 or less is unset. |
+| <code>maxBytes</code> | <code>integer</code> | yes | The size limit the person set, in bytes; 0 or less is unset. |
+| <code>outAgeHours</code> | <code>integer</code> | yes | The age limit Clamp keeps, in hours. |
+| <code>outCount</code> | <code>integer</code> | yes | The count limit Clamp keeps. |
+| <code>outBytes</code> | <code>integer</code> | yes | The size limit Clamp keeps, in bytes. |
 
 #### Rules
 
@@ -254,12 +254,12 @@ Sources:
 
 - <code>internal/agents/sql\_classify.go</code> · <code>SandboxConfig.checkSQLClass</code>
 
-| Field | Type | Required | Constraints | schema.org | Description |
-|---|---|---|---|---|---|
-| <code>class</code> | <code>string</code> | yes | one of <code>read</code>, <code>write</code>, <code>ddl</code>, <code>other</code> |  |  |
-| <code>tier</code> | <code>string</code> | yes |  |  | The tier the handler runs in; any text, so an unknown tier is covered (it allows nothing). |
-| <code>secretsDenied</code> | <code>boolean</code> | yes |  |  | The statement reads or names DuckDB secrets (secretsDeniedMsg). |
-| <code>allowed</code> | <code>boolean</code> | yes |  |  |  |
+| Field | Type | Required | Constraints | Description |
+|---|---|---|---|---|
+| <code>class</code> | <code>string</code> | yes | one of <code>read</code>, <code>write</code>, <code>ddl</code>, <code>other</code> |  |
+| <code>tier</code> | <code>string</code> | yes |  | The tier the handler runs in; any text, so an unknown tier is covered (it allows nothing). |
+| <code>secretsDenied</code> | <code>boolean</code> | yes |  | The statement reads or names DuckDB secrets (secretsDeniedMsg). |
+| <code>allowed</code> | <code>boolean</code> | yes |  |  |
 
 #### Rules
 
@@ -278,12 +278,12 @@ Sources:
 - <code>internal/agents/tools.go</code> · <code>TierAllows</code>
 - <code>internal/agents/sandbox.go</code> · <code>categoryPermissions</code>
 
-| Field | Type | Required | Constraints | schema.org | Description |
-|---|---|---|---|---|---|
-| <code>tool</code> | <code>string</code> | yes |  |  |  |
-| <code>category</code> | <code>string</code> | yes | one of <code>introspect</code>, <code>data</code>, <code>content</code>, <code>schema</code> |  |  |
-| <code>tier</code> | <code>string</code> | yes |  |  | The tier the handler runs in; any text, so an unknown tier is covered (it allows only run\_query, gated per statement). |
-| <code>allowed</code> | <code>boolean</code> | yes |  |  |  |
+| Field | Type | Required | Constraints | Description |
+|---|---|---|---|---|
+| <code>tool</code> | <code>string</code> | yes |  |  |
+| <code>category</code> | <code>string</code> | yes | one of <code>introspect</code>, <code>data</code>, <code>content</code>, <code>schema</code> |  |
+| <code>tier</code> | <code>string</code> | yes |  | The tier the handler runs in; any text, so an unknown tier is covered (it allows only run\_query, gated per statement). |
+| <code>allowed</code> | <code>boolean</code> | yes |  |  |
 
 #### Rules
 
@@ -303,14 +303,14 @@ Sources:
 - <code>internal/agents/handler.go</code> · <code>Handler.Handle</code>
 - <code>internal/agents/handler\_query.go</code> · <code>Handler.runQuery</code>
 
-| Field | Type | Required | Constraints | schema.org | Description |
-|---|---|---|---|---|---|
-| <code>system</code> | <code>boolean</code> | yes |  |  | DuckDB's system catalog. |
-| <code>readOnly</code> | <code>boolean</code> | yes |  |  |  |
-| <code>local</code> | <code>boolean</code> | yes |  |  | A duckdb or sqlite file that is not remote. |
-| <code>askBeforeChanges</code> | <code>boolean</code> | yes |  |  |  |
-| <code>exempt</code> | <code>boolean</code> | yes |  |  | propose\_definition (the person's accept is the approval). |
-| <code>outcome</code> | <code>string</code> | yes | one of <code>refused</code>, <code>asked</code>, <code>runs</code> |  |  |
+| Field | Type | Required | Constraints | Description |
+|---|---|---|---|---|
+| <code>system</code> | <code>boolean</code> | yes |  | DuckDB's system catalog. |
+| <code>readOnly</code> | <code>boolean</code> | yes |  |  |
+| <code>local</code> | <code>boolean</code> | yes |  | A duckdb or sqlite file that is not remote. |
+| <code>askBeforeChanges</code> | <code>boolean</code> | yes |  |  |
+| <code>exempt</code> | <code>boolean</code> | yes |  | propose\_definition (the person's accept is the approval). |
+| <code>outcome</code> | <code>string</code> | yes | one of <code>refused</code>, <code>asked</code>, <code>runs</code> |  |
 
 #### Rules
 
@@ -331,9 +331,9 @@ Sources:
 - <code>internal/agents/handler.go</code> · <code>Handler.awaitApproval</code>
 - docs/reference/agent-policy.md
 
-| Instance | Aggregate | Start | With | Shared |
-|---|---|---|---|---|
-| <code>approval</code> | [Approval](<#df-object-approval>) |  |  |  |
+| Instance | Aggregate |
+|---|---|
+| <code>approval</code> | [Approval](<#df-object-approval>) |
 
 ```mermaid
 sequenceDiagram

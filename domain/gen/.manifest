@@ -10,7 +10,7 @@
     {
       "path": "gen/docs/agent.md",
       "target": "docs",
-      "sha256": "691d75d30f97ebb6f1e6a280b3802064ffd22a6b972c048eb3c30385eae3321e"
+      "sha256": "ee412d4ef2e23c7738979824c61bb88bd3ddcf800beac6d6b2d55159f40e3dcb"
     },
     {
       "path": "gen/docs/glossary.md",
@@ -20,22 +20,22 @@
     {
       "path": "gen/docs/requirements.md",
       "target": "docs",
-      "sha256": "5d4c2dbe02af1e018d797b9d583c149b03afcd914659ab3b16b9496b8d186ec1"
+      "sha256": "fb860322a472b995f75f8b73d17bcaac6b747531bd3c3a0291f9537cb530253c"
     },
     {
       "path": "gen/docs/semantics.md",
       "target": "docs",
-      "sha256": "d42a3046ac5c70e4bec1d111ea03df648e2a768ce113601170055f0b94093f60"
+      "sha256": "c322bf31fa743d2ff6239939e70b99a85936696a199d1b7977c0efde6b4f3cd6"
     },
     {
       "path": "gen/docs/trust.md",
       "target": "docs",
-      "sha256": "db21ef9d374799663fd89b2b577e3cbd49908b1b91642fb7912a9655f64efc30"
+      "sha256": "0f9857df3cf588bcc6943b735ddbf529e8fa1a19b5014c40e21f105abacf2f3e"
     },
     {
       "path": "gen/docs/watches.md",
       "target": "docs",
-      "sha256": "dda3647847008ca1112d51f5c569369a28a3f8cca89699d0e7b40f34804b9ba8"
+      "sha256": "4f5fc1c633df9df61c11491dc82e6fb829743b3dfa346d2d18c025c0cb55c34a"
     },
     {
       "path": "gen/eval/bundle.json",

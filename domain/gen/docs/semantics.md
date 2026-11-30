@@ -25,15 +25,15 @@ event
 
 A person accepts an open proposal, with what Show read at that moment.
 
-| Field | Type | Required | Constraints | schema.org | Description |
-|---|---|---|---|---|---|
-| <code>shownRev</code> | <code>string</code> | yes |  |  | The shown\_rev the person sends (AcceptOptions.ShownRev). |
-| <code>currentPin</code> | <code>string</code> | yes |  |  | The shown rev Show computes now (Preview.ShownRev). |
-| <code>targetExists</code> | <code>boolean</code> | yes |  |  |  |
-| <code>targetRev</code> | <code>string</code> | yes |  |  | The target's current revision; empty when it does not exist. |
-| <code>targetReadsAsProposed</code> | <code>boolean</code> | yes |  |  | The target's text equals the proposed text. |
-| <code>overwrite</code> | <code>boolean</code> | yes |  |  |  |
-| <code>decidedAt</code> | <code>string</code> | yes | min length 1 |  |  |
+| Field | Type | Required | Constraints | Description |
+|---|---|---|---|---|
+| <code>shownRev</code> | <code>string</code> | yes |  | The shown\_rev the person sends (AcceptOptions.ShownRev). |
+| <code>currentPin</code> | <code>string</code> | yes |  | The shown rev Show computes now (Preview.ShownRev). |
+| <code>targetExists</code> | <code>boolean</code> | yes |  |  |
+| <code>targetRev</code> | <code>string</code> | yes |  | The target's current revision; empty when it does not exist. |
+| <code>targetReadsAsProposed</code> | <code>boolean</code> | yes |  | The target's text equals the proposed text. |
+| <code>overwrite</code> | <code>boolean</code> | yes |  |  |
+| <code>decidedAt</code> | <code>string</code> | yes | min length 1 |  |
 
 ### <a id="df-object-proposal-rejected"></a>ProposalRejected
 
@@ -41,9 +41,9 @@ event
 
 A person rejects an open proposal; nothing under semantics/ is written.
 
-| Field | Type | Required | Constraints | schema.org | Description |
-|---|---|---|---|---|---|
-| <code>decidedAt</code> | <code>string</code> | yes | min length 1 |  |  |
+| Field | Type | Required | Constraints |
+|---|---|---|---|
+| <code>decidedAt</code> | <code>string</code> | yes | min length 1 |
 
 ### <a id="df-object-proposal"></a>Proposal
 
@@ -55,18 +55,18 @@ Sources:
 
 - <code>internal/semantics/proposals/model.go</code> · <code>Proposal</code>
 
-| Field | Type | Required | Constraints | schema.org | Description |
-|---|---|---|---|---|---|
-| <code>id</code> | <code>string</code> | identity | pattern <code>^\[0-9\]\{8\}T\[0-9\]\{6\}Z-(entity\|metric\|join\|glossary)-\[a-z\_\]\[a-z0-9\_\]\{0,62\}-\[0-9a-f\]\{4\}\$</code> |  |  |
-| <code>version</code> | <code>integer</code> | yes | min 1; max 1 |  |  |
-| <code>kind</code> | <code>string</code> | yes | one of <code>entity</code>, <code>metric</code>, <code>join</code>, <code>glossary</code> |  |  |
-| <code>name</code> | <code>string</code> | yes | pattern <code>^\[a-z\_\]\[a-z0-9\_\]\{0,62\}\$</code> |  |  |
-| <code>status</code> | <code>string</code> | yes | one of <code>open</code>, <code>accepted</code>, <code>rejected</code> |  |  |
-| <code>proposed\_at</code> | <code>string</code> | yes |  |  | RFC 3339 time the proposal was filed. |
-| <code>proposed\_by</code> | <code>string</code> | yes | one of <code>agent</code>, <code>person</code> |  |  |
-| <code>rationale</code> | <code>string</code> | yes | min length 1; max length 2000; pattern <code>\\S</code> |  | Why the definition is proposed; required and not blank (strings.TrimSpace), at most 2,000 characters. |
-| <code>replaces\_rev</code> | <code>string</code> | yes | max length 128 |  | The revision of the file this replaces when it was proposed; empty for a new file. |
-| <code>decided\_at</code> | <code>string</code> | yes |  |  | RFC 3339 time of the decision; empty while open. |
+| Field | Type | Required | Constraints | Description |
+|---|---|---|---|---|
+| <code>id</code> | <code>string</code> | identity | pattern <code>^\[0-9\]\{8\}T\[0-9\]\{6\}Z-(entity\|metric\|join\|glossary)-\[a-z\_\]\[a-z0-9\_\]\{0,62\}-\[0-9a-f\]\{4\}\$</code> |  |
+| <code>version</code> | <code>integer</code> | yes | min 1; max 1 |  |
+| <code>kind</code> | <code>string</code> | yes | one of <code>entity</code>, <code>metric</code>, <code>join</code>, <code>glossary</code> |  |
+| <code>name</code> | <code>string</code> | yes | pattern <code>^\[a-z\_\]\[a-z0-9\_\]\{0,62\}\$</code> |  |
+| <code>status</code> | <code>string</code> | yes | one of <code>open</code>, <code>accepted</code>, <code>rejected</code> |  |
+| <code>proposed\_at</code> | <code>string</code> | yes |  | RFC 3339 time the proposal was filed. |
+| <code>proposed\_by</code> | <code>string</code> | yes | one of <code>agent</code>, <code>person</code> |  |
+| <code>rationale</code> | <code>string</code> | yes | min length 1; max length 2000; pattern <code>\\S</code> | Why the definition is proposed; required and not blank (strings.TrimSpace), at most 2,000 characters. |
+| <code>replaces\_rev</code> | <code>string</code> | yes | max length 128 | The revision of the file this replaces when it was proposed; empty for a new file. |
+| <code>decided\_at</code> | <code>string</code> | yes |  | RFC 3339 time of the decision; empty while open. |
 
 Field sources:
 
@@ -95,7 +95,7 @@ stateDiagram-v2
   state "Accepted" as s2
   state "Rejected" as s3
   [*] --> s1
-  s1 --> s2 : ProposalAccepted #91;event.shownRev != '' #38;#38; event.shownRev == event.currentPin #38;#38; ((event.targetExists #38;#38; event.targetReadsAsProposed) #124;#124; !((event.targetExists #38;#38;#8230;
+  s1 --> s2 : ProposalAccepted #91;guard#93;
   s1 --> s3 : ProposalRejected / decided_at = event.decidedAt
   s2 --> [*]
   s3 --> [*]
@@ -107,10 +107,10 @@ stateDiagram-v2
 | Accepted |  | yes | The definition was written (or already read as proposed) and the proposal marked. |
 | Rejected |  | yes | Declined by a person; nothing was written. |
 
-| From | To | Event | Command | Guard | Effects | Actions | Description |
-|---|---|---|---|---|---|---|---|
-| Open | Accepted | [ProposalAccepted](<#df-object-proposal-accepted>) | <code>accept</code> | <code>event.shownRev \!= '' \&\& event.shownRev == event.currentPin \&\& ((event.targetExists \&\& event.targetReadsAsProposed) \|\| \!((event.targetExists \&\& replaces\_rev == '') \|\| (event.targetExists \&\& event.targetRev \!= replaces\_rev) \|\| (\!event.targetExists \&\& replaces\_rev \!= '')) \|\| event.overwrite)</code> | <code>decided\_at = event.decidedAt</code> |  | The pin must be given and match; then a target that already reads as proposed is only marked, else a stale target needs overwrite. |
-| Open | Rejected | [ProposalRejected](<#df-object-proposal-rejected>) | <code>reject</code> |  | <code>decided\_at = event.decidedAt</code> |  |  |
+| From | To | Event | Command | Guard | Effects | Description |
+|---|---|---|---|---|---|---|
+| Open | Accepted | [ProposalAccepted](<#df-object-proposal-accepted>) | <code>accept</code> | <code>event.shownRev \!= '' \&\& event.shownRev == event.currentPin \&\& ((event.targetExists \&\& event.targetReadsAsProposed) \|\| \!((event.targetExists \&\& replaces\_rev == '') \|\| (event.targetExists \&\& event.targetRev \!= replaces\_rev) \|\| (\!event.targetExists \&\& replaces\_rev \!= '')) \|\| event.overwrite)</code> | <code>decided\_at = event.decidedAt</code> | The pin must be given and match; then a target that already reads as proposed is only marked, else a stale target needs overwrite. |
+| Open | Rejected | [ProposalRejected](<#df-object-proposal-rejected>) | <code>reject</code> |  | <code>decided\_at = event.decidedAt</code> |  |
 
 Transition sources:
 
@@ -143,9 +143,9 @@ Sources:
 
 - docs/reference/semantics.md § Accepting
 
-| Instance | Aggregate | Start | With | Shared |
-|---|---|---|---|---|
-| <code>proposal</code> | [Proposal](<#df-object-proposal>) |  |  |  |
+| Instance | Aggregate |
+|---|---|
+| <code>proposal</code> | [Proposal](<#df-object-proposal>) |
 
 ```mermaid
 sequenceDiagram
