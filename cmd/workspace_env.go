@@ -21,7 +21,7 @@ var workspaceEnvCmd = &cobra.Command{
 
   allow    load this .env as it is now. Any later change to the file ends the
            approval and Slaw asks again.
-  deny     never load it, until revoked. Edits do not ask again.
+  deny     never load it, until you revoke or allow it. Edits do not ask again.
   revoke   forget the decision (the next open asks again).
   status   show where it stands: variable names and the env: sign-ins they
            would satisfy, never values.
@@ -112,7 +112,7 @@ func init() {
 		printDotEnvStatus(cmd.OutOrStdout(), ws.DotEnv())
 		return nil
 	})
-	denyCmd := newEnvActionCmd("deny", "Never load this .env, until revoked", func(cmd *cobra.Command, ws workspace.Workspace) error {
+	denyCmd := newEnvActionCmd("deny", "Never load this .env, until you revoke or allow it", func(cmd *cobra.Command, ws workspace.Workspace) error {
 		if err := ws.DenyDotEnv(); err != nil {
 			return err
 		}

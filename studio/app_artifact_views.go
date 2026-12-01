@@ -50,7 +50,7 @@ func (a *App) AllowArtifactView(name, hash string) (*ArtifactViewStatusView, err
 	return a.decideArtifactView(name, func(ws workspace.Workspace) error { return ws.AllowArtifactViewCtx(a.ctxOrBackground(), name, hash) })
 }
 
-// DenyArtifactView records that the view must not run, until revoked.
+// DenyArtifactView records that the view must not run, until revoked or allowed.
 func (a *App) DenyArtifactView(name string) (*ArtifactViewStatusView, error) {
 	return a.decideArtifactView(name, func(ws workspace.Workspace) error { return ws.DenyArtifactView(name) })
 }

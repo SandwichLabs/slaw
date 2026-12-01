@@ -182,7 +182,7 @@ func (w *workspace) AllowDotEnv() error {
 	return nil
 }
 
-// DenyDotEnv records that this .env must not be loaded, until revoked, and
+// DenyDotEnv records that this .env must not be loaded, until revoked or allowed, and
 // drops any loaded values.
 func (w *workspace) DenyDotEnv() error {
 	path := filepath.Join(w.root, dotenv.File)

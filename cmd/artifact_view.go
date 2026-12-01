@@ -31,7 +31,7 @@ network or your files, and can only run this artifact's own queries):
   allow    allow the view as shown. Any later change to artifact.yaml or
            view.js ends the allow and Slaw asks again. On a terminal it shows
            the source and asks; otherwise pass --hash and --yes from "status".
-  deny     never run it, until revoked. Edits do not ask again.
+  deny     never run it, until you revoke or allow it. Edits do not ask again.
   revoke   forget the decision (the next open asks again).
 
 A view or page whose queries call metric() also lists the metrics it reads, and
@@ -157,7 +157,7 @@ func init() {
 	allowCmd.Flags().String("hash", "", "the view hash shown by `status` (required without a terminal, with --yes)")
 	allowCmd.Flags().Bool("yes", false, "with --hash: confirm you read the source that status showed")
 
-	denyCmd := newViewActionCmd("deny", "Never run this view, until revoked", func(cmd *cobra.Command, ws workspace.Workspace, name string) error {
+	denyCmd := newViewActionCmd("deny", "Never run this view, until you revoke or allow it", func(cmd *cobra.Command, ws workspace.Workspace, name string) error {
 		if err := ws.DenyArtifactView(name); err != nil {
 			return err
 		}

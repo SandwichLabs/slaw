@@ -4,7 +4,7 @@
 //
 // Allow is keyed by an absolute path plus a content hash, like `direnv allow`:
 // any change to the content ends the allow. Deny is keyed by path alone and
-// holds until revoked. The decisions are a small JSON file in the user config
+// holds until revoked or replaced by an allow. The decisions are a small JSON file in the user config
 // directory, never inside a workspace folder or a bundle. An empty file path
 // keeps them in memory only (tests). Load-modify-save runs under an advisory
 // lock on a file beside the decisions file (flock; a no-op where there is none),
@@ -214,7 +214,7 @@ func (d *Decisions) AllowIfNote(path, shown string, current func() (hash, note s
 	return d.save(f)
 }
 
-// Deny records a deny of path (until revoked).
+// Deny records a deny of path (until revoked or replaced by an allow).
 func (d *Decisions) Deny(path string) error { return d.set(path, decision{Decision: decDeny}) }
 
 // Revoke forgets any decision for path.

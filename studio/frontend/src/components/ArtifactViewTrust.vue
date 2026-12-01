@@ -81,7 +81,7 @@ async function remeasure() { await nextTick(); for (const e of Object.values(edi
     <template v-if="status && !status.error">
       <div v-if="state === 'denied'" class="note warn" role="status" data-testid="view-trust-denied">
         <Icon name="alert" :size="16" />
-        <span>You denied this {{ isPage ? 'page' : 'view' }}, so it will not run, even after edits. Revoke the decision to be asked again.</span>
+        <span>You denied this {{ isPage ? 'page' : 'view' }}, so it will not run, even after edits. Allow it to run it, or revoke the decision to be asked again.</span>
       </div>
       <div v-else-if="state !== 'allowed'" class="note warn" role="status" data-testid="view-trust-line">
         <Icon name="alert" :size="16" />
