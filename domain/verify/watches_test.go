@@ -177,11 +177,10 @@ func thresholdResults() []result {
 		{"two columns, none named value", &engine.ResultSet{Columns: []engine.Column{{Name: "a", Type: "BIGINT"}, {Name: "b", Type: "BIGINT"}}, Rows: [][]any{{int64(1), int64(2)}}}, "no_value_column", ""},
 		{"two columns, one named value", &engine.ResultSet{Columns: []engine.Column{{Name: "a", Type: "BIGINT"}, {Name: "Value", Type: "BIGINT"}}, Rows: [][]any{{int64(1), int64(95)}}}, "number", "95"},
 		{"decimal text", one("v", "DECIMAL(12,2)", "1000.01"), "number", "1000.01"},
-		// docs/reference/watches.md says a text column is an error. The code
-		// checks the type only when the column has one (thresholdValue: t != ""),
-		// so text in an untyped column is read as a number. Pinned here as the
-		// code's behaviour; see domain/README.md, Findings.
-		{"untyped text holding a number", one("v", "", "5"), "number", "5"},
+		// A column with no type is not known to be a number, even when its
+		// text looks like one (domain/README.md, Findings, 5).
+		{"untyped text holding a number", one("v", "", "5"), "not_number", ""},
+		{"untyped integer", one("v", "", int64(5)), "not_number", ""},
 	}
 	for _, n := range []int64{-1, 0, 5, 9, 10, 11, 50, 89, 90, 91, 999, 1000, 1001} {
 		out = append(out, result{fmt.Sprintf("value %d", n), one("v", "BIGINT", n), "number", fmt.Sprint(n)})

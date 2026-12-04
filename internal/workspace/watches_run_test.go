@@ -151,6 +151,8 @@ func TestCheckWatches_ThresholdShapesAreErrors(t *testing.T) {
 		{"more than the read", rowsOf(5), true, watches.StatusError, "more than 5 rows"},
 		{"two columns, none called value", multi, false, watches.StatusError, "returned 2 columns (a, b)"},
 		{"a text column", scalar("name", "VARCHAR", "acme"), false, watches.StatusError, `column "name" is VARCHAR, not a number`},
+		{"an untyped column holding number text", scalar("n", "", "2000"), false, watches.StatusError, `column "n" has no type`},
+		{"an untyped column holding a number", scalar("n", "", int64(2000)), false, watches.StatusError, `column "n" has no type`},
 		{"a null", scalar("n", "INTEGER", nil), false, watches.StatusError, `column "n" is NULL`},
 		{"nan", scalar("n", "DOUBLE", "nan"), false, watches.StatusError, "not a finite number"},
 		{"a column called value is read", withValue, false, watches.StatusAlert, "is 2,000, above"},
