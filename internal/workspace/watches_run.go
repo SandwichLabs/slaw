@@ -542,7 +542,12 @@ func valueColumn(cols []engine.Column) (int, error) {
 	case idx < 0:
 		return 0, fmt.Errorf("the question returned %d columns (%s); %s", len(cols), strings.Join(names, ", "), thresholdShape)
 	}
-	if t := cols[idx].Type; t != "" && !numericType(t) {
+	// A column with no type is refused too: its cell could be text that only
+	// looks like a number, and the docs promise a text column is an error.
+	switch t := cols[idx].Type; {
+	case strings.TrimSpace(t) == "":
+		return 0, fmt.Errorf("column %q has no type, so it is not known to be a number; %s", columnText(cols[idx].Name), thresholdShape)
+	case !numericType(t):
 		return 0, fmt.Errorf("column %q is %s, not a number; %s", columnText(cols[idx].Name), t, thresholdShape)
 	}
 	return idx, nil

@@ -67,7 +67,7 @@ The file is read as strictly as a [semantics file](semantics.md#rules-every-yaml
 
 ### The value a threshold reads
 
-`above`, `below` and `outside` need a result with **exactly one row and one numeric column** (or, with several columns, exactly one named `value`, in any case). Any other shape is an `error`, never an alert, and the message names the shape it got: no rows, N rows, N columns, two columns named `value`, a text column, a `NULL`, a value that is not finite.
+`above`, `below` and `outside` need a result with **exactly one row and one numeric column** (or, with several columns, exactly one named `value`, in any case). Any other shape is an `error`, never an alert, and the message names the shape it got: no rows, N rows, N columns, two columns named `value`, a text column or one with no type, a `NULL`, a value that is not finite.
 
 Integer and decimal values (every integer width, `HUGEINT`, `DECIMAL`) are compared with the threshold exactly, however large. A `FLOAT` or `DOUBLE` is compared as a double, with the threshold read as the nearest double, so a `DOUBLE` 0.95 is not below the threshold 0.95. A reason never shows a non-zero number as `0`: a value too small for six decimals is written in full.
 
