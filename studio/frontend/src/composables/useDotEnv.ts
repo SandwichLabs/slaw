@@ -1,6 +1,8 @@
 // useDotEnv — the module-singleton mirror of the open workspace's .env state
 // (#168): undecided, allowed, changed since allowed, denied, or none. Only
-// variable names and the state cross the bridge, never a value. The prompt
+// variable names, the state and the file's hash cross the bridge, never a
+// value. Allow sends back the hash of the status on screen, so Go refuses it
+// when the file changed after the names were shown. The prompt
 // (WorkspaceBanner) and Settings > Workspace read the same ref.
 //
 // "Not now" is remembered for this open of the workspace only: opening the
@@ -54,11 +56,13 @@ async function decide(call: () => Promise<DotEnvStatus>): Promise<void> {
     }
   } catch (e: unknown) {
     dotenvError.value = errorText(e)
+    // A refused allow means the file changed: show the names it has now.
+    await refreshDotEnv()
   }
   dotenvBusy.value = false
 }
 
-export const allowDotEnv = () => decide(() => App.AllowDotEnv())
+export const allowDotEnv = () => decide(() => App.AllowDotEnv(dotenv.value?.hash ?? ''))
 export const denyDotEnv = () => decide(() => App.DenyDotEnv())
 export const revokeDotEnv = () => decide(() => App.RevokeDotEnv())
 

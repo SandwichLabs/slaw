@@ -30,7 +30,7 @@
     {
       "path": "gen/docs/trust.md",
       "target": "docs",
-      "sha256": "b54d3b00cd9a5bc3489acc35b310d8a66fcb8d4b536e59483aa78905c9de9f49"
+      "sha256": "a78a9b592cc0a25b6f84fa0956e10526f3bd3fe1b249b7bfcba54a2b2e9d06f5"
     },
     {
       "path": "gen/docs/watches.md",
@@ -40,7 +40,7 @@
     {
       "path": "gen/eval/bundle.json",
       "target": "eval",
-      "sha256": "c0b71927dd5bd2375101732a86bda6392aceae63685e38719d5544a2a26c430f"
+      "sha256": "96a0c2e299559f1ee875923cfdd598e149bbdb0771d2a82d645ad96460439ba9"
     },
     {
       "path": "gen/eval/go/bundle.go",
@@ -50,7 +50,7 @@
     {
       "path": "gen/eval/go/bundle.json",
       "target": "eval",
-      "sha256": "c0b71927dd5bd2375101732a86bda6392aceae63685e38719d5544a2a26c430f"
+      "sha256": "96a0c2e299559f1ee875923cfdd598e149bbdb0771d2a82d645ad96460439ba9"
     },
     {
       "path": "gen/eval/go/comp.go",
@@ -335,7 +335,7 @@
     {
       "path": "gen/tla/Trust_AllowView.tla",
       "target": "tla",
-      "sha256": "d2f5647b4110eabd238ebbf5e0ea5307f22e00fa43f605ecd995bc61cecef8b0"
+      "sha256": "0fb8041714bb575ccbf22e948beb56458d6e115c5193e5cd5761072854b1afbe"
     },
     {
       "path": "gen/tla/Trust_AllowView.witness.cfg",
@@ -350,7 +350,7 @@
     {
       "path": "gen/tla/Trust_TrustDecision_lifecycle.tla",
       "target": "tla",
-      "sha256": "05035ae5fe454fc65d2cbb7d5a61e0bd81a27b70e1c19f1858485ae28e511870"
+      "sha256": "72ec83b151204f951c4a875e3c712f2b4c5cf6500ad7947ddd1a1f7032b6b654"
     },
     {
       "path": "gen/tla/Trust_TrustDecision_lifecycle.witness.cfg",

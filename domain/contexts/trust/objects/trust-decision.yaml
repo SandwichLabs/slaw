@@ -13,7 +13,7 @@ fields:
   - name: subject
     type: string
     required: true
-    description: dotenv for a workspace .env; view for a script view or an HTML page (both go through AllowIfNote).
+    description: dotenv for a workspace .env; view for a script view or an HTML page. Both allow only the hash that was shown (AllowIf, AllowIfNote).
     enum: [dotenv, view]
   - name: decision
     type: string
@@ -44,15 +44,15 @@ machines:
         to: Allowed
         event: ContentAllowed
         command: allow
-        guard: event.hash != '' && (subject == 'dotenv' || (event.shown != '' && event.shown == event.hash))
+        guard: event.hash != '' && event.shown != '' && event.shown == event.hash
         effects:
           sha256: event.hash
-        description: A .env allows whatever it reads now (no shown hash); a view needs the shown hash to equal the current one; an allow replaces a deny.
+        description: An allow needs the hash the person was shown to equal the current one, for a .env and a view alike; an allow replaces a deny.
         sources:
           - path: internal/workspace/dotenv.go
             symbol: workspace.AllowDotEnv
           - path: internal/dotenv/decisions.go
-            symbol: Decisions.Allow
+            symbol: Decisions.AllowIf
           - path: internal/trustfile/trustfile.go
             symbol: Decisions.AllowIfNote
           - path: internal/workspace/artifact_view.go
@@ -61,15 +61,15 @@ machines:
         to: Allowed
         event: ContentAllowed
         command: allow
-        guard: event.hash != '' && (subject == 'dotenv' || (event.shown != '' && event.shown == event.hash))
+        guard: event.hash != '' && event.shown != '' && event.shown == event.hash
         effects:
           sha256: event.hash
-        description: A .env allows whatever it reads now (no shown hash); a view needs the shown hash to equal the current one; an allow replaces a deny.
+        description: An allow needs the hash the person was shown to equal the current one, for a .env and a view alike; an allow replaces a deny.
         sources:
           - path: internal/workspace/dotenv.go
             symbol: workspace.AllowDotEnv
           - path: internal/dotenv/decisions.go
-            symbol: Decisions.Allow
+            symbol: Decisions.AllowIf
           - path: internal/trustfile/trustfile.go
             symbol: Decisions.AllowIfNote
           - path: internal/workspace/artifact_view.go
@@ -78,15 +78,15 @@ machines:
         to: Allowed
         event: ContentAllowed
         command: allow
-        guard: event.hash != '' && (subject == 'dotenv' || (event.shown != '' && event.shown == event.hash))
+        guard: event.hash != '' && event.shown != '' && event.shown == event.hash
         effects:
           sha256: event.hash
-        description: A .env allows whatever it reads now (no shown hash); a view needs the shown hash to equal the current one; an allow replaces a deny.
+        description: An allow needs the hash the person was shown to equal the current one, for a .env and a view alike; an allow replaces a deny.
         sources:
           - path: internal/workspace/dotenv.go
             symbol: workspace.AllowDotEnv
           - path: internal/dotenv/decisions.go
-            symbol: Decisions.Allow
+            symbol: Decisions.AllowIf
           - path: internal/trustfile/trustfile.go
             symbol: Decisions.AllowIfNote
           - path: internal/workspace/artifact_view.go

@@ -15,7 +15,7 @@ CONSTANTS IntMin, IntMax, Strings, ListMax
 
 Default_IntMin == -2
 Default_IntMax == 3
-Default_Strings == {"s1", "s2", "", "dotenv", "undecided", "allowed", "denied", "view"}
+Default_Strings == {"s1", "s2", "", "undecided", "allowed", "denied"}
 Default_ListMax == 2
 
 Lits == {}
@@ -41,7 +41,7 @@ TMod(a, b) == a - b * TDiv(a, b)
 \* @df object Trust.ContentAllowed
 D_Trust_ContentAllowed == [hash : Strings, shown : Strings]
 \* @df object Trust.TrustDecision
-D_Trust_TrustDecision == [subject : {"dotenv", "view"}, sha256 : Strings]
+D_Trust_TrustDecision == [sha256 : Strings]
 
 \* @df flow Trust.AllowView
 Labels == {"AllowShownView", "done", "failed", "stuck"}
@@ -55,17 +55,17 @@ VARIABLES pc, decision_lifecycle, decision
 vars == <<pc, decision_lifecycle, decision>>
 
 TypeOK == (pc \in Labels) /\ (decision_lifecycle \in States_decision_lifecycle) /\ (decision \in D_Trust_TrustDecision)
-Init == (pc = "AllowShownView") /\ (decision_lifecycle \in Initial_decision_lifecycle) /\ (decision \in D_Trust_TrustDecision) /\ (decision.sha256 = "") /\ (decision.subject = "view")
+Init == (pc = "AllowShownView") /\ (decision_lifecycle \in Initial_decision_lifecycle) /\ (decision \in D_Trust_TrustDecision) /\ (decision.sha256 = "")
 
 \* @df step Trust.AllowView/AllowShownView (instance decision): whether the machines take its event, and their moves
 Take_decision_ContentAllowed_lifecycle(ev) ==
-  ((decision_lifecycle = "undecided") /\ (((ev.hash /= "") /\ ((decision.subject = "dotenv") \/ ((ev.shown /= "") /\ (ev.shown = ev.hash)))))) \/
-  ((decision_lifecycle = "allowed") /\ (((ev.hash /= "") /\ ((decision.subject = "dotenv") \/ ((ev.shown /= "") /\ (ev.shown = ev.hash)))))) \/
-  ((decision_lifecycle = "denied") /\ (((ev.hash /= "") /\ ((decision.subject = "dotenv") \/ ((ev.shown /= "") /\ (ev.shown = ev.hash))))))
+  ((decision_lifecycle = "undecided") /\ ((((ev.hash /= "") /\ (ev.shown /= "")) /\ (ev.shown = ev.hash)))) \/
+  ((decision_lifecycle = "allowed") /\ ((((ev.hash /= "") /\ (ev.shown /= "")) /\ (ev.shown = ev.hash)))) \/
+  ((decision_lifecycle = "denied") /\ ((((ev.hash /= "") /\ (ev.shown /= "")) /\ (ev.shown = ev.hash))))
 Fire_decision_ContentAllowed_lifecycle(ev) ==
-  ((decision_lifecycle = "undecided") /\ (((ev.hash /= "") /\ ((decision.subject = "dotenv") \/ ((ev.shown /= "") /\ (ev.shown = ev.hash))))) /\ (decision_lifecycle' = "allowed") /\ (decision' = [decision EXCEPT !.sha256 = ev.hash])) \/
-  ((decision_lifecycle = "allowed") /\ (((ev.hash /= "") /\ ((decision.subject = "dotenv") \/ ((ev.shown /= "") /\ (ev.shown = ev.hash))))) /\ (decision_lifecycle' = "allowed") /\ (decision' = [decision EXCEPT !.sha256 = ev.hash])) \/
-  ((decision_lifecycle = "denied") /\ (((ev.hash /= "") /\ ((decision.subject = "dotenv") \/ ((ev.shown /= "") /\ (ev.shown = ev.hash))))) /\ (decision_lifecycle' = "allowed") /\ (decision' = [decision EXCEPT !.sha256 = ev.hash]))
+  ((decision_lifecycle = "undecided") /\ ((((ev.hash /= "") /\ (ev.shown /= "")) /\ (ev.shown = ev.hash))) /\ (decision_lifecycle' = "allowed") /\ (decision' = [decision EXCEPT !.sha256 = ev.hash])) \/
+  ((decision_lifecycle = "allowed") /\ ((((ev.hash /= "") /\ (ev.shown /= "")) /\ (ev.shown = ev.hash))) /\ (decision_lifecycle' = "allowed") /\ (decision' = [decision EXCEPT !.sha256 = ev.hash])) \/
+  ((decision_lifecycle = "denied") /\ ((((ev.hash /= "") /\ (ev.shown /= "")) /\ (ev.shown = ev.hash))) /\ (decision_lifecycle' = "allowed") /\ (decision' = [decision EXCEPT !.sha256 = ev.hash]))
 \* source: internal/trustfile/trustfile.go | Decisions.AllowIfNote
 \* @df step Trust.AllowView/AllowShownView (instance decision)
 Step_AllowShownView ==

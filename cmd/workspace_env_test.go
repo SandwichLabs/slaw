@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"bytes"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -53,6 +54,19 @@ func TestWorkspaceEnv_StatusAllowDenyRevoke(t *testing.T) {
 	assert.NotContains(t, out, "md-test-not-a-real-token")
 	assert.NotContains(t, out, "rosa")
 
+	hash := hashLine(t, out)
+
+	// Without a terminal, allow needs the hash status showed, and --yes.
+	_, err = runEnv(t, root, "allow")
+	require.ErrorContains(t, err, "not a terminal")
+	setAllowFlags(t, hash, false)
+	_, err = runEnv(t, root, "allow")
+	require.ErrorContains(t, err, "--hash also needs --yes")
+	setAllowFlags(t, "not-the-hash", true)
+	_, err = runEnv(t, root, "allow")
+	require.ErrorIs(t, err, workspace.ErrDotEnvChanged)
+
+	setAllowFlags(t, hash, true)
 	out, err = runEnv(t, root, "allow")
 	require.NoError(t, err)
 	assert.Contains(t, out, "allowed")
@@ -70,6 +84,44 @@ func TestWorkspaceEnv_StatusAllowDenyRevoke(t *testing.T) {
 	out, err = runEnv(t, root, "revoke")
 	require.NoError(t, err)
 	assert.Contains(t, out, "not decided")
+}
+
+// hashLine is the hash a printed status shows.
+func hashLine(t *testing.T, out string) string {
+	t.Helper()
+	for _, l := range strings.Split(out, "\n") {
+		if h, ok := strings.CutPrefix(strings.TrimSpace(l), "hash: "); ok {
+			return h
+		}
+	}
+	t.Fatalf("no hash line in %q", out)
+	return ""
+}
+
+// setAllowFlags sets allow's --hash and --yes, and puts them back after the test.
+func setAllowFlags(t *testing.T, hash string, yes bool) {
+	t.Helper()
+	for _, sub := range workspaceEnvCmd.Commands() {
+		if sub.Name() == "allow" {
+			require.NoError(t, sub.Flags().Set("hash", hash))
+			require.NoError(t, sub.Flags().Set("yes", fmt.Sprint(yes)))
+			t.Cleanup(func() { _ = sub.Flags().Set("hash", ""); _ = sub.Flags().Set("yes", "false") })
+		}
+	}
+}
+
+func TestAskDotEnvRefusesAFileChangedWhileAsking(t *testing.T) {
+	root, _ := envWS(t)
+	ws, err := workspace.Open(root)
+	require.NoError(t, err)
+	defer ws.Close() //nolint:errcheck
+
+	st := ws.DotEnv() // what the prompt prints
+	require.NoError(t, os.WriteFile(filepath.Join(root, ".env"), []byte("MOTHERDUCK_TOKEN=md-test-second\nEXTRA=1\n"), 0o600))
+	var errW bytes.Buffer
+	askDotEnv(ws, st, strings.NewReader("a\n"), &errW)
+	assert.Equal(t, "undecided", ws.DotEnv().State, "names that were never shown are not allowed")
+	assert.Contains(t, errW.String(), "changed since it was shown")
 }
 
 func TestAskDotEnvPromptsNamesOnly(t *testing.T) {

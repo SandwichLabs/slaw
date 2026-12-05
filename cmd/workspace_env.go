@@ -3,6 +3,7 @@ package cmd
 import (
 	"bufio"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -19,8 +20,10 @@ var workspaceEnvCmd = &cobra.Command{
 (for example MOTHERDUCK_TOKEN for a connection that signs in with
 "env:MOTHERDUCK"). Slaw only loads it after you allow it, like direnv:
 
-  allow    load this .env as it is now. Any later change to the file ends the
-           approval and Slaw asks again.
+  allow    load this .env after showing its variable names, as that file. Any
+           later change to the file ends the approval and Slaw asks again.
+           Without a terminal, pass the hash that status showed:
+           allow --hash HASH --yes.
   deny     never load it, until you revoke or allow it. Edits do not ask again.
   revoke   forget the decision (the next open asks again).
   status   show where it stands: variable names and the env: sign-ins they
@@ -74,6 +77,9 @@ func printDotEnvStatus(w io.Writer, st workspace.DotEnvStatus) {
 		fmt.Fprintf(w, ".env: not decided (%s)\n", st.Path)
 	}
 	fmt.Fprintf(w, "  variables: %s\n", orNone(strings.Join(st.Names, ", ")))
+	if st.Hash != "" {
+		fmt.Fprintf(w, "  hash: %s\n", st.Hash)
+	}
 	for _, s := range st.Satisfies {
 		fmt.Fprintf(w, "  feeds connection %s (%s): %s\n", s.Connection, s.SignIn, strings.Join(s.Variables, ", "))
 	}
@@ -105,13 +111,19 @@ func init() {
 	})
 	statusCmd.Flags().Bool("json", false, "output as JSON (names only, never values)")
 
-	allowCmd := newEnvActionCmd("allow", "Load this .env as it is now (a later change asks again)", func(cmd *cobra.Command, ws workspace.Workspace) error {
-		if err := ws.AllowDotEnv(); err != nil {
+	allowCmd := newEnvActionCmd("allow", "Load this .env as shown (a later change asks again)", func(cmd *cobra.Command, ws workspace.Workspace) error {
+		hash, err := confirmDotEnvAllow(cmd, ws)
+		if err != nil {
+			return err
+		}
+		if err := ws.AllowDotEnv(hash); err != nil {
 			return err
 		}
 		printDotEnvStatus(cmd.OutOrStdout(), ws.DotEnv())
 		return nil
 	})
+	allowCmd.Flags().String("hash", "", "the .env hash shown by `status` (required without a terminal, with --yes)")
+	allowCmd.Flags().Bool("yes", false, "with --hash: confirm you read the variable names that status showed")
 	denyCmd := newEnvActionCmd("deny", "Never load this .env, until you revoke or allow it", func(cmd *cobra.Command, ws workspace.Workspace) error {
 		if err := ws.DenyDotEnv(); err != nil {
 			return err
@@ -128,6 +140,32 @@ func init() {
 	})
 	workspaceEnvCmd.AddCommand(statusCmd, allowCmd, denyCmd, revokeCmd)
 	workspaceCmd.AddCommand(workspaceEnvCmd)
+}
+
+// confirmDotEnvAllow returns the hash the person approves: --hash with --yes,
+// or, on a terminal, the hash of the status it prints and they confirm.
+func confirmDotEnvAllow(cmd *cobra.Command, ws workspace.Workspace) (string, error) {
+	if hash, _ := cmd.Flags().GetString("hash"); hash != "" {
+		if yes, _ := cmd.Flags().GetBool("yes"); !yes {
+			return "", errors.New("--hash also needs --yes, to say you read the variable names `slaw workspace env status` showed")
+		}
+		return hash, nil
+	}
+	if !stdinIsTerminal() {
+		return "", errors.New("not a terminal: read the .env with `slaw workspace env status`, then pass its hash with --hash --yes")
+	}
+	st := ws.DotEnv()
+	if st.Hash == "" {
+		printDotEnvStatus(os.Stderr, st)
+		return "", errors.New("there is no .env to allow")
+	}
+	printDotEnvStatus(os.Stderr, st)
+	fmt.Fprint(os.Stderr, "Load it for this workspace? [y/N]: ")
+	line, _ := bufio.NewReader(os.Stdin).ReadString('\n')
+	if a := strings.ToLower(strings.TrimSpace(line)); a != "y" && a != "yes" {
+		return "", errors.New("not allowed")
+	}
+	return st.Hash, nil
 }
 
 // maybePromptDotEnv asks, on a terminal, whether to load a workspace's .env
@@ -169,7 +207,7 @@ func askDotEnv(ws workspace.Workspace, st workspace.DotEnvStatus, in io.Reader, 
 	line, _ := bufio.NewReader(in).ReadString('\n')
 	switch strings.ToLower(strings.TrimSpace(line)) {
 	case "a", "allow":
-		if err := ws.AllowDotEnv(); err != nil {
+		if err := ws.AllowDotEnv(st.Hash); err != nil { // the file printed above
 			fmt.Fprintln(errW, "warning:", err)
 		}
 	case "d", "deny":

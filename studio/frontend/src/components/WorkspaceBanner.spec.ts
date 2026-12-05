@@ -122,7 +122,7 @@ describe('WorkspaceBanner relaunch prompt (#117, D10)', () => {
 
 describe('WorkspaceBanner (.env, #168)', () => {
   const undecided: DotEnvStatus = {
-    state: 'undecided', path: '/w/a/.env', names: ['MOTHERDUCK_TOKEN', 'OTHER'], trackedByGit: false, loaded: false,
+    state: 'undecided', path: '/w/a/.env', hash: 'h1', names: ['MOTHERDUCK_TOKEN', 'OTHER'], trackedByGit: false, loaded: false,
     satisfies: [{ connection: 'md', signIn: 'env:MOTHERDUCK', variables: ['MOTHERDUCK_TOKEN'] }],
   }
   beforeEach(async () => { _resetForTests(); (await import('../composables/useDotEnv'))._resetDotEnvForTests(); document.body.innerHTML = '' })
@@ -165,7 +165,27 @@ describe('WorkspaceBanner (.env, #168)', () => {
     await w.find('[data-testid="dotenv-allow"]').trigger('click')
     await flushPromises()
     expect(app.AllowDotEnv).toHaveBeenCalledTimes(1)
+    expect(app.AllowDotEnv).toHaveBeenCalledWith('h1')
     expect(w.find('[data-testid="dotenv-banner"]').exists()).toBe(false)
+  })
+
+  it('a refused Allow shows the error and the names the file has now', async () => {
+    const now: DotEnvStatus = { ...undecided, hash: 'h2', names: ['MOTHERDUCK_TOKEN', 'SNEAKY'] }
+    const app = makeApp({
+      AllowDotEnv: vi.fn(async () => { throw new Error('the .env changed since it was shown; review it again') }),
+      GetDotEnvStatus: vi.fn(async () => now),
+    })
+    workspaceInfo.value = base
+    const { dotenv } = await import('../composables/useDotEnv')
+    dotenv.value = { ...undecided, trackedByGit: false }
+    const w = mount(WorkspaceBanner, { global: { stubs: { Icon: true } } })
+    await w.find('[data-testid="dotenv-allow"]').trigger('click')
+    await flushPromises()
+    expect(app.AllowDotEnv).toHaveBeenCalledWith('h1')
+    expect(dotenv.value?.hash).toBe('h2')
+    const banner = w.find('[data-testid="dotenv-banner"]')
+    expect(banner.text()).toContain('changed since it was shown')
+    expect(banner.text()).toContain('SNEAKY')
   })
 
   it('a changed file asks again', async () => {

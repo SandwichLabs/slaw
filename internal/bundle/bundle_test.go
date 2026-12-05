@@ -752,7 +752,7 @@ func TestBundleNeverHoldsTheDotEnv(t *testing.T) {
 	require.NoError(t, os.WriteFile(filepath.Join(src.Root(), ".env"), []byte("MOTHERDUCK_TOKEN="+secret+"\n"), 0o600))
 	for _, allowed := range []bool{false, true} {
 		if allowed {
-			require.NoError(t, src.AllowDotEnv())
+			require.NoError(t, src.AllowDotEnv(src.DotEnv().Hash))
 		}
 		res, err := Export(context.Background(), src, ExportOptions{Selection: Selection{All: true, SharedConnections: true}})
 		require.NoError(t, err)

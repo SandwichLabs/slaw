@@ -42,7 +42,7 @@ func TestDotEnv_BindingsAllowFeedsTestWithoutLeaking(t *testing.T) {
 	assert.Contains(t, d.Credential.Detail, "allow loading it")
 	assert.NotContains(t, d.Credential.Detail, dotenvPW)
 
-	st, err = app.AllowDotEnv()
+	st, err = app.AllowDotEnv(st.Hash)
 	require.NoError(t, err)
 	assert.Equal(t, "allowed", st.State)
 	res, err = app.TestConnection(TestConnectionRequest{Scope: "shared", Def: def, SignIn: "env:PGPROD"})

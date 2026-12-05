@@ -113,7 +113,7 @@ func TestDecisions(t *testing.T) {
 	assert.Equal(t, StateNone, d.State(p, ""))
 	assert.Equal(t, StateUndecided, d.State(p, "h1"))
 
-	require.NoError(t, d.Allow(p, "h1"))
+	require.NoError(t, d.AllowIf(p, "h1", func() (string, error) { return "h1", nil }))
 	assert.Equal(t, StateAllowed, d.State(p, "h1"))
 	assert.Equal(t, StateChanged, d.State(p, "h2"), "any content change ends an allow")
 	assert.Equal(t, StateUndecided, d.State("/other/.env", "h1"), "keyed by path")
@@ -133,19 +133,19 @@ func TestDecisions(t *testing.T) {
 	require.NoError(t, d.Revoke(p))
 	assert.Equal(t, StateUndecided, d.State(p, "h1"))
 	require.NoError(t, d.Revoke(p), "revoking nothing is fine")
-	assert.Error(t, d.Allow(p, ""))
+	assert.Error(t, d.AllowIf(p, "", func() (string, error) { return "", nil }))
 }
 
 func TestDecisionsMemoryAndCorruptFile(t *testing.T) {
 	m := NewDecisions("")
-	require.NoError(t, m.Allow("/a/.env", "h"))
+	require.NoError(t, m.AllowIf("/a/.env", "h", func() (string, error) { return "h", nil }))
 	assert.Equal(t, StateAllowed, m.State("/a/.env", "h"))
 
 	path := filepath.Join(t.TempDir(), "dotenv.json")
 	require.NoError(t, os.WriteFile(path, []byte("{not json"), 0o600))
 	d := NewDecisions(path)
 	assert.Equal(t, StateUndecided, d.State("/a/.env", "h"), "a corrupt file allows nothing")
-	require.NoError(t, d.Allow("/a/.env", "h"))
+	require.NoError(t, d.AllowIf("/a/.env", "h", func() (string, error) { return "h", nil }))
 	assert.Equal(t, StateAllowed, d.State("/a/.env", "h"))
 }
 
