@@ -14,7 +14,7 @@ CONSTANTS IntMin, IntMax, Strings, ListMax
 
 Default_IntMin == -2
 Default_IntMax == 3
-Default_Strings == {"s1", "s2", "", "dotenv", "allowed", "denied", "undecided", "view"}
+Default_Strings == {"s1", "s2", "", "allowed", "denied", "undecided"}
 Default_ListMax == 2
 
 Lits == {}
@@ -40,7 +40,7 @@ TMod(a, b) == a - b * TDiv(a, b)
 \* @df object Trust.ContentAllowed
 D_Trust_ContentAllowed == [hash : Strings, shown : Strings]
 \* @df object Trust.TrustDecision
-D_Trust_TrustDecision == [subject : {"dotenv", "view"}, sha256 : Strings]
+D_Trust_TrustDecision == [sha256 : Strings]
 
 \* @df machine Trust.TrustDecision#lifecycle
 States == {"undecided", "allowed", "denied"}
@@ -55,31 +55,31 @@ TypeOK == (status \in States) /\ (self \in D_Trust_TrustDecision)
 Init == (status \in Initial) /\ (self \in D_Trust_TrustDecision)
 
 \* source: internal/workspace/dotenv.go | workspace.AllowDotEnv
-\* source: internal/dotenv/decisions.go | Decisions.Allow
+\* source: internal/dotenv/decisions.go | Decisions.AllowIf
 \* source: internal/trustfile/trustfile.go | Decisions.AllowIfNote
 \* source: internal/workspace/artifact_view.go | workspace.AllowArtifactViewCtx
 \* @df transition Trust.TrustDecision#lifecycle/Undecided:ContentAllowed:Allowed
 Undecided_ContentAllowed_Allowed ==
   (status = "undecided") /\
-  (\E ev \in D_Trust_ContentAllowed : (((ev.hash /= "") /\ ((self.subject = "dotenv") \/ ((ev.shown /= "") /\ (ev.shown = ev.hash)))) /\ (status' = "allowed") /\ (self' = [self EXCEPT !.sha256 = ev.hash])))
+  (\E ev \in D_Trust_ContentAllowed : ((((ev.hash /= "") /\ (ev.shown /= "")) /\ (ev.shown = ev.hash)) /\ (status' = "allowed") /\ (self' = [self EXCEPT !.sha256 = ev.hash])))
 
 \* source: internal/workspace/dotenv.go | workspace.AllowDotEnv
-\* source: internal/dotenv/decisions.go | Decisions.Allow
+\* source: internal/dotenv/decisions.go | Decisions.AllowIf
 \* source: internal/trustfile/trustfile.go | Decisions.AllowIfNote
 \* source: internal/workspace/artifact_view.go | workspace.AllowArtifactViewCtx
 \* @df transition Trust.TrustDecision#lifecycle/Allowed:ContentAllowed:Allowed
 Allowed_ContentAllowed_Allowed ==
   (status = "allowed") /\
-  (\E ev_2 \in D_Trust_ContentAllowed : (((ev_2.hash /= "") /\ ((self.subject = "dotenv") \/ ((ev_2.shown /= "") /\ (ev_2.shown = ev_2.hash)))) /\ (status' = "allowed") /\ (self' = [self EXCEPT !.sha256 = ev_2.hash])))
+  (\E ev_2 \in D_Trust_ContentAllowed : ((((ev_2.hash /= "") /\ (ev_2.shown /= "")) /\ (ev_2.shown = ev_2.hash)) /\ (status' = "allowed") /\ (self' = [self EXCEPT !.sha256 = ev_2.hash])))
 
 \* source: internal/workspace/dotenv.go | workspace.AllowDotEnv
-\* source: internal/dotenv/decisions.go | Decisions.Allow
+\* source: internal/dotenv/decisions.go | Decisions.AllowIf
 \* source: internal/trustfile/trustfile.go | Decisions.AllowIfNote
 \* source: internal/workspace/artifact_view.go | workspace.AllowArtifactViewCtx
 \* @df transition Trust.TrustDecision#lifecycle/Denied:ContentAllowed:Allowed
 Denied_ContentAllowed_Allowed ==
   (status = "denied") /\
-  (\E ev_3 \in D_Trust_ContentAllowed : (((ev_3.hash /= "") /\ ((self.subject = "dotenv") \/ ((ev_3.shown /= "") /\ (ev_3.shown = ev_3.hash)))) /\ (status' = "allowed") /\ (self' = [self EXCEPT !.sha256 = ev_3.hash])))
+  (\E ev_3 \in D_Trust_ContentAllowed : ((((ev_3.hash /= "") /\ (ev_3.shown /= "")) /\ (ev_3.shown = ev_3.hash)) /\ (status' = "allowed") /\ (self' = [self EXCEPT !.sha256 = ev_3.hash])))
 
 \* source: internal/trustfile/trustfile.go | Decisions.Deny
 \* @df transition Trust.TrustDecision#lifecycle/Undecided:ContentDenied:Denied

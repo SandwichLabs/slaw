@@ -133,10 +133,12 @@ type Workspace interface {
 	// Names only, never values. Allowed values are consulted by env: sign-ins
 	// through the workspace's own overlay (never os.Setenv).
 	DotEnv() DotEnvStatus
-	// AllowDotEnv approves the .env as it is now and loads it. DenyDotEnv
-	// records a no; RevokeDotEnv forgets either decision. Decisions live in the
-	// user config directory, never in the folder.
-	AllowDotEnv() error
+	// AllowDotEnv approves the .env the person was shown (DotEnvStatus.Hash)
+	// and loads it; a file that changed since, or an empty hash, is refused
+	// with ErrDotEnvChanged. DenyDotEnv records a no; RevokeDotEnv forgets
+	// either decision. Decisions live in the user config directory, never in
+	// the folder.
+	AllowDotEnv(shown string) error
 	DenyDotEnv() error
 	RevokeDotEnv() error
 	// Connection CRUD (#115). Scope is where the definition lives: shared

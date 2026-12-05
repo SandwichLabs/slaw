@@ -26,9 +26,11 @@ func (a *App) GetDotEnvStatus() (*workspace.DotEnvStatus, error) {
 	return &st, nil
 }
 
-// AllowDotEnv approves the .env as it is now and loads it for this workspace.
-func (a *App) AllowDotEnv() (*workspace.DotEnvStatus, error) {
-	return a.decideDotEnv(workspace.Workspace.AllowDotEnv)
+// AllowDotEnv approves the .env the person was shown (hash is the status's
+// hash) and loads it for this workspace. A file that changed since is refused
+// with workspace.ErrDotEnvChanged.
+func (a *App) AllowDotEnv(hash string) (*workspace.DotEnvStatus, error) {
+	return a.decideDotEnv(func(ws workspace.Workspace) error { return ws.AllowDotEnv(hash) })
 }
 
 // DenyDotEnv records that the .env must not be loaded, until revoked or allowed.

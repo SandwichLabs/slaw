@@ -417,7 +417,7 @@ func TestArtifactsEndToEnd_NoCredentialEverAppears(t *testing.T) {
 	// An allowed .env: its secret-looking value joins the redactor, and no
 	// ENVPG_* variable is in it, so env_pg still has no credential.
 	require.NoError(t, os.WriteFile(filepath.Join(root, ".env"), []byte("OTHER_API_TOKEN="+needleDotEnv+"\nNOTE_TEXT="+needleDotEnv+"\n"), 0o600))
-	require.NoError(t, ws.AllowDotEnv())
+	require.NoError(t, ws.AllowDotEnv(ws.DotEnv().Hash))
 	require.NoError(t, ws.Close())
 	// The server behind prod_pg changed (a pull, a hand edit): the saved
 	// password is no longer usable for it.

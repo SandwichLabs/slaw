@@ -91,7 +91,7 @@ interface AppApi {
   GetMCPStatus(): Promise<MCPStatus>
   // The workspace's .env (#168): names and state only, never values
   GetDotEnvStatus(): Promise<DotEnvStatus>
-  AllowDotEnv(): Promise<DotEnvStatus>
+  AllowDotEnv(hash: string): Promise<DotEnvStatus>
   DenyDotEnv(): Promise<DotEnvStatus>
   RevokeDotEnv(): Promise<DotEnvStatus>
   // Receipt settings (Settings > Workspace > Receipts): this person's retention, usage and clear
@@ -565,6 +565,8 @@ interface DotEnvSatisfies { connection: string; signIn: string; variables: strin
 interface DotEnvStatus {
   state: 'none' | 'undecided' | 'allowed' | 'changed' | 'denied'
   path: string
+  /** sha256 of the file as read for this status; an allow sends it back. */
+  hash?: string
   names: string[]
   warnings?: string[]
   ignored?: string

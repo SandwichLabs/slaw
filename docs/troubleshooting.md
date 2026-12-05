@@ -47,7 +47,7 @@ If you want to avoid the prompt, reinstall with the script. If macOS asks again 
 Symptom: saving a password or token fails with a message that the keychain is "not reachable" or locked, or you are on a server, over SSH or in a container with no desktop session. Slaw never falls back to a plain file.
 
 - **Linux with a desktop:** unlock GNOME Keyring or KWallet (log in normally, or start `gnome-keyring-daemon`), and make sure `DBUS_SESSION_BUS_ADDRESS` is set in the shell that starts Slaw.
-- **Headless or CI:** sign in with environment variables instead: `slaw conn add NAME ... --sign-in env:PREFIX` and set `PREFIX_USER`, `PREFIX_PASSWORD` and so on (`env:MOTHERDUCK` reads `MOTHERDUCK_TOKEN`). Or keep them in the workspace `.env` and run `slaw workspace env allow`. See [connection recipes](connections.md#sign-in-methods).
+- **Headless or CI:** sign in with environment variables instead: `slaw conn add NAME ... --sign-in env:PREFIX` and set `PREFIX_USER`, `PREFIX_PASSWORD` and so on (`env:MOTHERDUCK` reads `MOTHERDUCK_TOKEN`). Or keep them in the workspace `.env` and allow it once: `slaw workspace env status` prints its variable names and hash, then `slaw workspace env allow --hash HASH --yes`. See [connection recipes](connections.md#sign-in-methods).
 - Or choose **Ask me each time** (`--sign-in prompt`).
 
 ## Extension download blocked or offline

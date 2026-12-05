@@ -107,20 +107,26 @@ func agreeTrust(t *testing.T, ev *domaineval.Evaluator, subject string, seq []tr
 }
 
 // TestAgrees_DotEnvDecisions drives the real dotenv.Decisions through every
-// sequence of up to three decisions. A .env's allow takes no shown hash: it
-// allows what it reads (workspace.AllowDotEnv reads the file, then calls
-// Decisions.Allow), so shown is left empty.
+// sequence of up to three decisions, each allow over every (current, shown)
+// pair: a .env's allow, like a view's, needs the hash the person was shown
+// (workspace.AllowDotEnv reads the file inside Decisions.AllowIf).
 func TestAgrees_DotEnvDecisions(t *testing.T) {
 	ev, err := domaineval.New()
 	require.NoError(t, err)
-	ops := []trustOp{{"allow", "h1", ""}, {"allow", "h2", ""}, {"allow", "", ""}, {kind: "deny"}, {kind: "revoke"}}
+	ops := []trustOp{{kind: "deny"}, {kind: "revoke"}}
+	for _, cur := range []string{"", "h1", "h2"} {
+		for _, shown := range []string{"", "h1", "h2"} {
+			ops = append(ops, trustOp{"allow", cur, shown})
+		}
+	}
 	for _, seq := range sequences(ops, 3) {
 		t.Run(seqName(seq), func(t *testing.T) {
 			d := dotenv.NewDecisions("") // memory only
 			for _, o := range seq {
 				switch o.kind {
 				case "allow":
-					_ = d.Allow("/w/x", o.hash) // an empty hash is refused; the model's guard blocks it
+					// A stale, empty or missing hash is refused; the model's guard blocks it.
+					_ = d.AllowIf("/w/x", o.shown, func() (string, error) { return o.hash, nil })
 				case "deny":
 					require.NoError(t, d.Deny("/w/x"))
 				default:

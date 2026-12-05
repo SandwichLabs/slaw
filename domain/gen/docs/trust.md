@@ -54,7 +54,7 @@ Sources:
 | Field | Type | Required | Constraints | Description |
 |---|---|---|---|---|
 | <code>path</code> | <code>string</code> | identity |  | The canonical path the caller keys by (viewKey for a view, root/.env for a .env). |
-| <code>subject</code> | <code>string</code> | yes | one of <code>dotenv</code>, <code>view</code> | dotenv for a workspace .env; view for a script view or an HTML page (both go through AllowIfNote). |
+| <code>subject</code> | <code>string</code> | yes | one of <code>dotenv</code>, <code>view</code> | dotenv for a workspace .env; view for a script view or an HTML page. Both allow only the hash that was shown (AllowIf, AllowIfNote). |
 | <code>decision</code> | <code>string</code> | yes | one of <code>undecided</code>, <code>allowed</code>, <code>denied</code> | The stored entry; undecided is no entry. |
 | <code>sha256</code> | <code>string</code> | yes |  | The hash an allow was recorded with; empty otherwise. |
 
@@ -93,14 +93,14 @@ stateDiagram-v2
 
 | From | To | Event | Command | Guard | Effects | Description |
 |---|---|---|---|---|---|---|
-| Undecided, Allowed, Denied | Allowed | [ContentAllowed](<#df-object-content-allowed>) | <code>allow</code> | <code>event.hash \!= '' \&\& (subject == 'dotenv' \|\| (event.shown \!= '' \&\& event.shown == event.hash))</code> | <code>sha256 = event.hash</code> | A .env allows whatever it reads now (no shown hash); a view needs the shown hash to equal the current one; an allow replaces a deny. |
+| Undecided, Allowed, Denied | Allowed | [ContentAllowed](<#df-object-content-allowed>) | <code>allow</code> | <code>event.hash \!= '' \&\& event.shown \!= '' \&\& event.shown == event.hash</code> | <code>sha256 = event.hash</code> | An allow needs the hash the person was shown to equal the current one, for a .env and a view alike; an allow replaces a deny. |
 | Undecided, Allowed, Denied | Denied | [ContentDenied](<#df-object-content-denied>) | <code>deny</code> |  | <code>sha256 = ''</code> |  |
 | Undecided, Allowed, Denied | Undecided | [DecisionRevoked](<#df-object-decision-revoked>) | <code>revoke</code> |  | <code>sha256 = ''</code> |  |
 
 Transition sources:
 
 - Undecided, Allowed, Denied → Allowed: <code>internal/workspace/dotenv.go</code> · <code>workspace.AllowDotEnv</code>
-- Undecided, Allowed, Denied → Allowed: <code>internal/dotenv/decisions.go</code> · <code>Decisions.Allow</code>
+- Undecided, Allowed, Denied → Allowed: <code>internal/dotenv/decisions.go</code> · <code>Decisions.AllowIf</code>
 - Undecided, Allowed, Denied → Allowed: <code>internal/trustfile/trustfile.go</code> · <code>Decisions.AllowIfNote</code>
 - Undecided, Allowed, Denied → Allowed: <code>internal/workspace/artifact\_view.go</code> · <code>workspace.AllowArtifactViewCtx</code>
 - Undecided, Allowed, Denied → Denied: <code>internal/trustfile/trustfile.go</code> · <code>Decisions.Deny</code>

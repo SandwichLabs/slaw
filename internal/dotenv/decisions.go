@@ -46,12 +46,19 @@ func (d *Decisions) State(path, hash string) State {
 	return d.t.State(path, hash)
 }
 
-// Allow records an allow of path with exactly this content hash.
-func (d *Decisions) Allow(path, hash string) error {
-	if hash == "" {
-		return errors.New("there is no .env to allow")
-	}
-	return d.t.Allow(path, hash)
+// AllowIf records an allow of path only when current() still returns shown,
+// the hash the person was shown, checked while the store is locked. A file
+// that changed since is refused with trustfile.ErrStale, and so is an empty
+// shown: an allow always names the content it approves. current is called
+// once, with the lock held, and must not call back into d.
+func (d *Decisions) AllowIf(path, shown string, current func() (string, error)) error {
+	return d.t.AllowIf(path, shown, func() (string, error) {
+		h, err := current()
+		if err == nil && h == "" {
+			err = errors.New("there is no .env to allow")
+		}
+		return h, err
+	})
 }
 
 // Deny records a deny of path (until revoked or replaced by an allow).

@@ -60,7 +60,7 @@ func TestDotEnv_AllowLoadsIntoTheOverlayOnly(t *testing.T) {
 	require.ErrorAs(t, err, &need, "an undecided .env supplies nothing")
 	assert.Contains(t, err.Error(), "allow loading it")
 
-	require.NoError(t, ws.AllowDotEnv())
+	require.NoError(t, ws.AllowDotEnv(ws.DotEnv().Hash))
 	st = ws.DotEnv()
 	assert.Equal(t, "allowed", st.State)
 	assert.True(t, st.Loaded)
@@ -79,7 +79,7 @@ func TestDotEnv_AllowLoadsIntoTheOverlayOnly(t *testing.T) {
 func TestDotEnv_StatusNamesOnlyAndSatisfies(t *testing.T) {
 	ws, _ := envWorkspace(t, nil)
 	writeEnv(t, ws.Root(), "export MOTHERDUCK_TOKEN="+tokA+"\nOTHER=zzz-fake\nbad line "+tokB+"\n")
-	require.NoError(t, ws.AllowDotEnv())
+	require.NoError(t, ws.AllowDotEnv(ws.DotEnv().Hash))
 
 	st := ws.DotEnv()
 	assert.Equal(t, []string{"MOTHERDUCK_TOKEN", "OTHER"}, st.Names)
@@ -98,7 +98,7 @@ func TestDotEnv_StatusNamesOnlyAndSatisfies(t *testing.T) {
 func TestDotEnv_ChangeEndsTheAllowButLoadedValuesStayUntilReapproved(t *testing.T) {
 	ws, cfg := envWorkspace(t, nil)
 	writeEnv(t, ws.Root(), "MOTHERDUCK_TOKEN="+tokA+"\n")
-	require.NoError(t, ws.AllowDotEnv())
+	require.NoError(t, ws.AllowDotEnv(ws.DotEnv().Hash))
 
 	writeEnv(t, ws.Root(), "MOTHERDUCK_TOKEN="+tokB+"\n")
 	st := ws.DotEnv()
@@ -117,7 +117,7 @@ func TestDotEnv_ChangeEndsTheAllowButLoadedValuesStayUntilReapproved(t *testing.
 	assert.Contains(t, err.Error(), "changed since you allowed")
 
 	// Re-approving reloads without reopening.
-	require.NoError(t, ws.AllowDotEnv())
+	require.NoError(t, ws.AllowDotEnv(ws.DotEnv().Hash))
 	assert.Equal(t, "allowed", ws.DotEnv().State)
 	tok, err = mdToken(t, ws)
 	require.NoError(t, err)
@@ -129,7 +129,7 @@ func TestDotEnv_ChangeEndsTheAllowButLoadedValuesStayUntilReapproved(t *testing.
 func TestDotEnv_AllowSurvivesReopenWhenUnchanged(t *testing.T) {
 	ws, cfg := envWorkspace(t, nil)
 	writeEnv(t, ws.Root(), "MOTHERDUCK_TOKEN="+tokA+"\n")
-	require.NoError(t, ws.AllowDotEnv())
+	require.NoError(t, ws.AllowDotEnv(ws.DotEnv().Hash))
 
 	again := reopen(t, ws, cfg)
 	assert.True(t, again.DotEnv().Loaded)
@@ -141,7 +141,7 @@ func TestDotEnv_AllowSurvivesReopenWhenUnchanged(t *testing.T) {
 func TestDotEnv_DenyHoldsAcrossEditsUntilRevoked(t *testing.T) {
 	ws, cfg := envWorkspace(t, nil)
 	writeEnv(t, ws.Root(), "MOTHERDUCK_TOKEN="+tokA+"\n")
-	require.NoError(t, ws.AllowDotEnv())
+	require.NoError(t, ws.AllowDotEnv(ws.DotEnv().Hash))
 	require.NoError(t, ws.DenyDotEnv())
 	assert.False(t, ws.DotEnv().Loaded, "deny drops loaded values")
 
@@ -161,7 +161,7 @@ func TestDotEnv_DenyHoldsAcrossEditsUntilRevoked(t *testing.T) {
 func TestDotEnv_NoFileIsNone(t *testing.T) {
 	ws, _ := envWorkspace(t, nil)
 	assert.Equal(t, "none", ws.DotEnv().State)
-	assert.Error(t, ws.AllowDotEnv())
+	assert.Error(t, ws.AllowDotEnv(ws.DotEnv().Hash))
 	assert.Equal(t, []string{}, ws.DotEnv().Names)
 }
 
@@ -170,7 +170,7 @@ func TestDotEnv_DoesNotLeakToAnotherWorkspace(t *testing.T) {
 	b, _ := envWorkspace(t, nil)
 	writeEnv(t, a.Root(), "MOTHERDUCK_TOKEN="+tokA+"\n")
 	writeEnv(t, b.Root(), "MOTHERDUCK_TOKEN="+tokB+"\n")
-	require.NoError(t, a.AllowDotEnv())
+	require.NoError(t, a.AllowDotEnv(a.DotEnv().Hash))
 
 	_, err := mdToken(t, b)
 	require.Error(t, err, "b never allowed its .env, and a's values are not b's")
@@ -187,7 +187,7 @@ func TestDotEnv_DoesNotLeakToAnotherWorkspace(t *testing.T) {
 		return w
 	}
 	wa, wb := open(a), open(b)
-	require.NoError(t, wa.AllowDotEnv())
+	require.NoError(t, wa.AllowDotEnv(wa.DotEnv().Hash))
 	for _, w := range []Workspace{wa, wb} {
 		require.NoError(t, w.SetSignIn("md", "env:MOTHERDUCK"))
 	}
@@ -207,7 +207,7 @@ func TestDotEnv_OverlayWinsOverProcessEnvButFallsBack(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "from-process", tok)
 	writeEnv(t, ws.Root(), "MOTHERDUCK_TOKEN="+tokA+"\n")
-	require.NoError(t, ws.AllowDotEnv())
+	require.NoError(t, ws.AllowDotEnv(ws.DotEnv().Hash))
 	tok, err = mdToken(t, ws)
 	require.NoError(t, err)
 	assert.Equal(t, tokA, tok)
@@ -217,7 +217,7 @@ func TestDotEnv_ValuesAreRegisteredWithTheRedactor(t *testing.T) {
 	ws, _ := envWorkspace(t, nil)
 	writeEnv(t, ws.Root(), "MOTHERDUCK_TOKEN="+tokA+"\nUNRELATED=some-other-fake-value\n")
 	assert.Equal(t, tokA, ws.Resolver().Redactor().Redact(tokA), "nothing registered before allow")
-	require.NoError(t, ws.AllowDotEnv())
+	require.NoError(t, ws.AllowDotEnv(ws.DotEnv().Hash))
 	red := ws.Resolver().Redactor()
 	assert.NotContains(t, red.Redact("failed: "+tokA+" rejected"), tokA)
 	assert.NotContains(t, red.Redact("boom some-other-fake-value"), "some-other-fake-value", "every loaded value, used or not")
@@ -226,7 +226,7 @@ func TestDotEnv_ValuesAreRegisteredWithTheRedactor(t *testing.T) {
 func TestDotEnv_DecisionsLiveInTheConfigDirNotTheFolder(t *testing.T) {
 	ws, cfg := envWorkspace(t, nil)
 	writeEnv(t, ws.Root(), "MOTHERDUCK_TOKEN="+tokA+"\n")
-	require.NoError(t, ws.AllowDotEnv())
+	require.NoError(t, ws.AllowDotEnv(ws.DotEnv().Hash))
 
 	var found string
 	require.NoError(t, filepath.WalkDir(cfg, func(p string, d os.DirEntry, err error) error {
@@ -254,7 +254,7 @@ func TestDotEnv_SymlinkOutsideTheWorkspaceIsIgnored(t *testing.T) {
 	st := ws.DotEnv()
 	assert.Equal(t, "none", st.State)
 	assert.Contains(t, st.Ignored, "outside")
-	assert.Error(t, ws.AllowDotEnv())
+	assert.Error(t, ws.AllowDotEnv(ws.DotEnv().Hash))
 }
 
 func TestDotEnv_GitTrackedIsFlagged(t *testing.T) {
@@ -280,7 +280,7 @@ func TestDotEnv_WatcherReportsChanges(t *testing.T) {
 	writeEnv(t, ws.Root(), "MOTHERDUCK_TOKEN="+tokA+"\n")
 	c := next(t, w)
 	assert.Equal(t, Change{Kind: KindDotEnv, Op: OpCreated, ID: ".env", Path: ".env"}, c)
-	require.NoError(t, ws.AllowDotEnv())
+	require.NoError(t, ws.AllowDotEnv(ws.DotEnv().Hash))
 	writeEnv(t, ws.Root(), "MOTHERDUCK_TOKEN="+tokB+"\n")
 	c = next(t, w)
 	assert.Equal(t, KindDotEnv, c.Kind)
@@ -319,7 +319,7 @@ func TestDotEnv_GitCheckSkipsNonRepositories(t *testing.T) {
 func TestDotEnv_RedactionScope(t *testing.T) {
 	ws, _ := envWorkspace(t, nil)
 	writeEnv(t, ws.Root(), "PGPASSWORD=pw1xx\nPASSWORD=pw2xx\nDB_PASS=pw3xx\nPG_PWD=pw4xx\nTOKEN=tk5xx\nSECRET=sc6xx\nDATABASE_URL=u7xxx\nPORT=5432\nMOTHERDUCK_TOKEN="+tokA+"\nLONG_SETTING=abcdefghijklmnopqrstuvwxyz\nREGION=us-east-1\n")
-	require.NoError(t, ws.AllowDotEnv())
+	require.NoError(t, ws.AllowDotEnv(ws.DotEnv().Hash))
 	red := ws.Resolver().Redactor()
 	for _, v := range []string{"pw1xx", "pw2xx", "pw3xx", "pw4xx", "tk5xx", "sc6xx", "u7xxx"} {
 		assert.NotContains(t, red.Redact("err "+v+" end"), v)
@@ -360,4 +360,40 @@ func TestDotEnv_GitCheckFindsTheEnclosingRepository(t *testing.T) {
 	_ = ws.DotEnv()
 	_, statErr := os.Stat(marker)
 	assert.True(t, os.IsNotExist(statErr))
+}
+
+// An allow approves the file the person was shown: a .env that changed after
+// its status was read, or an allow that names no hash, loads nothing.
+func TestDotEnv_AllowNeedsTheShownHash(t *testing.T) {
+	ws, _ := envWorkspace(t, nil)
+	writeEnv(t, ws.Root(), "MOTHERDUCK_TOKEN="+tokA+"\n")
+	shown := ws.DotEnv()
+	require.NotEmpty(t, shown.Hash)
+	assert.Equal(t, shown.Hash, ws.DotEnv().Hash, "the same file has the same hash")
+
+	require.ErrorIs(t, ws.AllowDotEnv(""), ErrDotEnvChanged, "an allow needs the hash that was shown")
+	require.ErrorIs(t, ws.AllowDotEnv("not-a-hash"), ErrDotEnvChanged)
+
+	// The file changes between the prompt and the click: the new names were
+	// never shown, so nothing is allowed or loaded.
+	writeEnv(t, ws.Root(), "MOTHERDUCK_TOKEN="+tokB+"\nEXTRA=1\n")
+	require.ErrorIs(t, ws.AllowDotEnv(shown.Hash), ErrDotEnvChanged)
+	st := ws.DotEnv()
+	assert.Equal(t, "undecided", st.State)
+	assert.False(t, st.Loaded)
+	assert.NotEqual(t, shown.Hash, st.Hash)
+
+	// The new file, once shown, can be allowed, and it is what loads.
+	require.NoError(t, ws.AllowDotEnv(st.Hash))
+	tok, err := mdToken(t, ws)
+	require.NoError(t, err)
+	assert.Equal(t, tokB, tok)
+}
+
+func TestDotEnv_AllowWithNoFileSaysSo(t *testing.T) {
+	ws, _ := envWorkspace(t, nil)
+	err := ws.AllowDotEnv("some-hash")
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "no .env")
+	assert.NotErrorIs(t, err, ErrDotEnvChanged)
 }

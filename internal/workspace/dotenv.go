@@ -2,6 +2,7 @@ package workspace
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -12,6 +13,7 @@ import (
 
 	"github.com/SandwichLabs/slaw/internal/dotenv"
 	"github.com/SandwichLabs/slaw/internal/secrets"
+	"github.com/SandwichLabs/slaw/internal/trustfile"
 )
 
 // DotEnvDecisionFile is the per-person file, beside local.yaml in the user
@@ -33,6 +35,10 @@ type DotEnvStatus struct {
 	// differs from what was allowed) or denied.
 	State string `json:"state"`
 	Path  string `json:"path"`
+	// Hash is the sha256 of the file as read for this status ("" when there is
+	// no usable file). An allow sends it back: AllowDotEnv refuses any other.
+	// It goes only to the person's own surfaces, never to an agent tool.
+	Hash string `json:"hash,omitempty"`
 	// Names are the variables the file sets, sorted.
 	Names []string `json:"names"`
 	// Warnings are skipped lines (line numbers and names only).
@@ -130,7 +136,7 @@ func (w *workspace) dotenvHint(prefix string) string {
 
 func (w *workspace) DotEnv() DotEnvStatus {
 	f := dotenv.Read(w.root)
-	st := DotEnvStatus{Path: f.Path, Names: f.Names, Warnings: f.Warnings, Ignored: f.Ignored, Satisfies: []DotEnvSatisfies{}}
+	st := DotEnvStatus{Path: f.Path, Hash: f.Hash, Names: f.Names, Warnings: f.Warnings, Ignored: f.Ignored, Satisfies: []DotEnvSatisfies{}}
 	if st.Names == nil {
 		st.Names = []string{}
 	}
@@ -165,17 +171,31 @@ func (w *workspace) DotEnv() DotEnvStatus {
 	return st
 }
 
-// AllowDotEnv approves the .env as it is now (path plus content hash) and
-// loads its values. Any later change to the file ends the approval.
-func (w *workspace) AllowDotEnv() error {
-	f := dotenv.Read(w.root)
-	if !f.Present {
-		if f.Ignored != "" {
-			return fmt.Errorf("the .env is not used: %s", f.Ignored)
+// ErrDotEnvChanged means the .env is not the file the person was shown: it
+// changed since, or the allow named no hash. Nothing was allowed.
+var ErrDotEnvChanged = errors.New("the .env changed since it was shown; review it again")
+
+// AllowDotEnv approves the .env the person was shown (shown is DotEnvStatus.Hash)
+// and loads its values. The file is read again while the decision store is
+// locked, and an allow whose hash differs is refused with ErrDotEnvChanged, so
+// the names the person read are the names that load. Any later change to the
+// file ends the approval.
+func (w *workspace) AllowDotEnv(shown string) error {
+	var f dotenv.Loaded
+	err := w.denv.decisions.AllowIf(filepath.Join(w.root, dotenv.File), shown, func() (string, error) {
+		f = dotenv.Read(w.root)
+		switch {
+		case f.Present:
+			return f.Hash, nil
+		case f.Ignored != "":
+			return "", fmt.Errorf("the .env is not used: %s", f.Ignored)
 		}
-		return fmt.Errorf("this workspace has no .env")
+		return "", fmt.Errorf("this workspace has no .env")
+	})
+	if errors.Is(err, trustfile.ErrStale) {
+		return ErrDotEnvChanged
 	}
-	if err := w.denv.decisions.Allow(f.Path, f.Hash); err != nil {
+	if err != nil {
 		return err
 	}
 	w.setOverlay(f.Vars) // the bytes that were hashed, not a second read
