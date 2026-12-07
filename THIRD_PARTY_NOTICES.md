@@ -3319,7 +3319,7 @@ SOFTWARE.
 
 #### MIT
 
-- github.com/charmbracelet/lipgloss v1.1.1-0.20250404203927-76690c660834
+- github.com/charmbracelet/lipgloss v1.1.1
 
 ```text
 MIT License
