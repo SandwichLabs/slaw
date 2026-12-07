@@ -13,7 +13,7 @@ Every module linked into the `slaw` CLI or Slaw on linux and macOS (amd64 and ar
 
 #### Apache-2.0
 
-- charm.land/fantasy v0.48.2
+- charm.land/fantasy v0.48.4
 
 ```text
 Apache License
@@ -200,26 +200,26 @@ Apache License
 - cloud.google.com/go/auth v0.24.4
 - cloud.google.com/go/auth/oauth2adapt v0.3.1
 - cloud.google.com/go/compute/metadata v0.10.0
-- github.com/aws/aws-sdk-go-v2 v1.48.0
+- github.com/aws/aws-sdk-go-v2 v1.49.0
 - github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream v1.7.27
-- github.com/aws/aws-sdk-go-v2/config v1.33.18
-- github.com/aws/aws-sdk-go-v2/credentials v1.21.0
+- github.com/aws/aws-sdk-go-v2/config v1.33.21
+- github.com/aws/aws-sdk-go-v2/credentials v1.21.3
 - github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.20.9
-- github.com/aws/aws-sdk-go-v2/internal/configsources v1.5.12
-- github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.12
+- github.com/aws/aws-sdk-go-v2/internal/configsources v1.5.15
+- github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.15
 - github.com/aws/aws-sdk-go-v2/internal/v4a v1.5.12
 - github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding v1.13.25
 - github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.12
-- github.com/aws/aws-sdk-go-v2/service/signin v1.13.1
-- github.com/aws/aws-sdk-go-v2/service/sso v1.39.5
-- github.com/aws/aws-sdk-go-v2/service/ssooidc v1.44.5
-- github.com/aws/aws-sdk-go-v2/service/sts v1.52.0
+- github.com/aws/aws-sdk-go-v2/service/signin v1.14.0
+- github.com/aws/aws-sdk-go-v2/service/sso v1.39.8
+- github.com/aws/aws-sdk-go-v2/service/ssooidc v1.44.8
+- github.com/aws/aws-sdk-go-v2/service/sts v1.53.0
 - github.com/go-logr/stdr v1.2.2
 - github.com/google/flatbuffers v25.12.19+incompatible
 - github.com/google/s2a-go v0.1.11
 - github.com/googleapis/enterprise-certificate-proxy v0.3.25
-- go.opentelemetry.io/auto/sdk v1.2.1
-- google.golang.org/genproto/googleapis/rpc v0.0.0-20261110000943-09e21b237f2c
+- go.opentelemetry.io/auto/sdk v1.2.2
+- google.golang.org/genproto/googleapis/rpc v0.0.0-20261123191846-1e707ab9fbc2
 - google.golang.org/grpc v1.85.0
 
 ```text
@@ -691,7 +691,7 @@ Distributed under MIT License.
 
 #### Apache-2.0
 
-- github.com/aws/smithy-go v1.28.9
+- github.com/aws/smithy-go v1.28.11
 - github.com/santhosh-tekuri/jsonschema/v6 v6.0.2
 - github.com/spf13/afero v1.15.0
 - github.com/spf13/cobra v1.10.2
@@ -1951,7 +1951,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #### Apache-2.0
 
-- go.yaml.in/yaml/v4 v4.0.0-rc.3
+- go.yaml.in/yaml/v4 v4.0.0
 
 ```text
 Apache License
@@ -2429,7 +2429,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #### BSD-2-Clause
 
-- github.com/gorilla/websocket v1.5.3
+- github.com/gorilla/websocket v1.5.4-0.20240701034025-d67f41855da4
 
 ```text
 Copyright (c) 2013 The Gorilla WebSocket Authors. All rights reserved.
@@ -2553,7 +2553,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #### BSD-3-Clause
 
-- filippo.io/age v1.3.2
+- filippo.io/age v1.4.0
 
 ```text
 Copyright 2019 The age Authors
@@ -2667,42 +2667,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #### BSD-3-Clause
 
-- github.com/aws/aws-sdk-go-v2 v1.48.0
-- github.com/aws/smithy-go v1.28.9
-
-```text
-Copyright (c) 2009 The Go Authors. All rights reserved.
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are
-met:
-
-   * Redistributions of source code must retain the above copyright
-notice, this list of conditions and the following disclaimer.
-   * Redistributions in binary form must reproduce the above
-copyright notice, this list of conditions and the following disclaimer
-in the documentation and/or other materials provided with the
-distribution.
-   * Neither the name of Google Inc. nor the names of its
-contributors may be used to endorse or promote products derived from
-this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYIGHT HOLDERS AND CONTRIBUTORS
-"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
-LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
-A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
-OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
-LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
-DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
-THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
-(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-```
-
-#### BSD-3-Clause
-
-- github.com/aws/smithy-go v1.28.9
+- github.com/aws/aws-sdk-go-v2 v1.49.0
+- github.com/aws/smithy-go v1.28.11
 - github.com/bahlo/generic-list-go v0.2.0
 
 ```text
@@ -2723,6 +2689,40 @@ contributors may be used to endorse or promote products derived from
 this software without specific prior written permission.
 
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+#### BSD-3-Clause
+
+- github.com/aws/smithy-go v1.28.11
+
+```text
+Copyright (c) 2009 The Go Authors. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * Neither the name of Google Inc. nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYIGHT HOLDERS AND CONTRIBUTORS
 "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
 LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
 A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
@@ -2871,7 +2871,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #### BSD-3-Clause
 
-- github.com/klauspost/compress v1.20.4
+- github.com/klauspost/compress v1.20.5
 
 ```text
 Copyright (c) 2011 The Snappy-Go Authors. All rights reserved.
@@ -3040,7 +3040,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #### BSD-3-Clause
 
-- google.golang.org/api v0.313.0
+- google.golang.org/api v0.316.0
 
 ```text
 Copyright (c) 2011 Google Inc. All rights reserved.
@@ -3074,7 +3074,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #### BSD-3-Clause
 
-- google.golang.org/api v0.313.0
+- google.golang.org/api v0.316.0
 
 ```text
 Copyright (c) 2013 Joshua Tacoma. All rights reserved.
@@ -3233,7 +3233,7 @@ SOFTWARE.
 #### MIT
 
 - github.com/cespare/xxhash/v2 v2.3.0
-- github.com/klauspost/compress v1.20.4
+- github.com/klauspost/compress v1.20.5
 
 ```text
 Copyright (c) 2016 Caleb Spare
@@ -3262,8 +3262,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 #### MIT
 
-- github.com/charmbracelet/bubbles v1.0.0
-- github.com/charmbracelet/bubbletea v1.3.10
+- github.com/charmbracelet/bubbles v1.0.1
+- github.com/charmbracelet/bubbletea v1.3.11
 
 ```text
 MIT License
@@ -3689,7 +3689,7 @@ SOFTWARE.
 
 #### MIT
 
-- github.com/klauspost/compress v1.20.4
+- github.com/klauspost/compress v1.20.5
 
 ```text
 Copyright (c) 2012 The Go Authors. All rights reserved.
@@ -4126,7 +4126,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 #### MIT
 
-- github.com/mark3labs/mcp-go v1.6.0
+- github.com/mark3labs/mcp-go v1.7.0
 
 ```text
 MIT License
@@ -9118,7 +9118,7 @@ For more information, please refer to <http://unlicense.org>
 Apache-2.0 section 4(d) asks that the NOTICE file of an Apache-licensed work be reproduced. These are the NOTICE files
 shipped by the Go modules and npm packages above.
 
-#### charm.land/fantasy v0.48.2
+#### charm.land/fantasy v0.48.4
 
 ```text
 Copyright 2025-2026 Charmbracelet, Inc.
@@ -9146,7 +9146,7 @@ This product includes software developed at
 The Apache Software Foundation (http://www.apache.org/).
 ```
 
-#### github.com/aws/aws-sdk-go-v2 v1.48.0
+#### github.com/aws/aws-sdk-go-v2 v1.49.0
 
 ```text
 AWS SDK for Go
@@ -9154,7 +9154,7 @@ Copyright 2015 Amazon.com, Inc. or its affiliates. All Rights Reserved.
 Copyright 2014-2015 Stripe, Inc.
 ```
 
-#### github.com/aws/smithy-go v1.28.9
+#### github.com/aws/smithy-go v1.28.11
 
 ```text
 Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
@@ -9178,7 +9178,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ```
 
-#### go.yaml.in/yaml/v4 v4.0.0-rc.3
+#### go.yaml.in/yaml/v4 v4.0.0
 
 ```text
 The following files were ported to Go from C files of libyaml, and thus are
@@ -9194,13 +9194,13 @@ starting in 2011 when the project was ported over:
 - internal/libyaml/yaml.go
 - internal/libyaml/yamlprivate.go
 
-Copyright 2006-2011 - Kirill Simonov
+Copyright 2006-2010 Kirill Simonov
 https://opensource.org/license/mit
 
 All the remaining project files are covered by the Apache license:
 
-Copyright 2011-2019 - Canonical Ltd
-Copyright 2025 - The go-yaml Project Contributors
+Copyright 2011-2019 Canonical Ltd
+Copyright 2025 The go-yaml Project Contributors
 http://www.apache.org/licenses/LICENSE-2.0
 ```
 
